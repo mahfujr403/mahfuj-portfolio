@@ -47,3 +47,12 @@ test("person data is valid and the preview picture has the stated size", async (
   const picture = await read("public/images/social-preview.png");
   assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], [1200, 630]);
 });
+
+test("the OncoVision entry matches the app", async () => {
+  const project = content.projects.find(({ slug }) => slug === "oncovision-ai");
+  // The models get raw 0-255 values, and nothing loads a model during a request.
+  assert.doesNotMatch(JSON.stringify(project), /normali[sz]ation|lazy|only when needed|Python 3\.10/i);
+  // An own picture must exist, or visitors see an empty frame.
+  assert.match(project.imageUrl, /^\/images\//);
+  assert.ok((await read(`public${project.imageUrl}`)).length > 0);
+});

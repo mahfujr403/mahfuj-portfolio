@@ -46,7 +46,7 @@
         "TensorFlow/Keras",
         "SQLAlchemy",
         "Render",
-        "Python 3.10",
+        "Python 3.11",
         "React 19",
         "TypeScript",
         "Vite",
@@ -54,7 +54,7 @@
       ],
       "githubUrl": "https://github.com/mahfujr403/OncoVision",
       "liveDemoUrl": "https://oncovision-live.netlify.app/",
-      "imageUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1787985988/oncovision_lm7bt3.png",
+      "imageUrl": "/images/oncovision.jpg",
       "tag": "featured",
       "id": 1,
       "problemStatement": "A classifier in a notebook cannot be used or checked by anyone else. I wanted a complete application around one, with accounts, history and tests.",
@@ -63,8 +63,7 @@
         "size": "25,000 images",
         "source": "Kaggle",
         "preprocessing": [
-          "Resize",
-          "Normalization",
+          "Resize to 224 x 224",
           "Tensor conversion"
         ]
       },
@@ -77,12 +76,12 @@
       "metrics": null,
       "deployment": "Render",
       "optimization": [
-        "Memory-aware hybrid model loading (startup + lazy)",
+        "A limit on the models loaded at startup, set to fit the server's memory",
         "Checksum-verified cached model downloads from Hugging Face Hub",
         "Sequential per-model inference to bound peak memory usage"
       ],
       "challenges": [
-        "Fitting several models into a small server. They run one after another, are downloaded only when needed, and are checked against a checksum."
+        "Fitting several models into a small server. They run one after another, and every download is checked against a checksum."
       ],
       "learnings": [
         "Manifest-driven model configuration makes the system easier to extend without code changes"
