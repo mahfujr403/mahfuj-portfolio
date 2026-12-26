@@ -41,15 +41,18 @@ def fresh_database():
     app.state.limiter.reset()
 
 
-def call(method, path, body=None):
+def call(method, path, body=None, content_type="application/json"):
     """Send one request. Return status, headers, text and data (parsed JSON)."""
     path, _, query = path.partition("?")
     content = b"" if body is None else json.dumps(body).encode()
+    headers = [(b"content-length", str(len(content)).encode())]
+    if content_type:
+        headers.append((b"content-type", content_type.encode()))
     scope = {
         "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "scheme": "http",
         "method": method, "path": path, "raw_path": path.encode(), "root_path": "",
         "query_string": query.encode(), "client": ("127.0.0.1", 1), "server": ("test", 80),
-        "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(content)).encode())],
+        "headers": headers,
     }
     sent = []
 

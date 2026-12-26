@@ -81,6 +81,15 @@ class ErrorTextTests(ApiCase):
             self.assertEqual(db.query(models.ContactMessage).count(), 2)
 
 
+class ContentTypeTests(ApiCase):
+    """Another website can send a form without naming a type, and no browser check stops it."""
+
+    def test_message_without_a_content_type_is_refused(self):
+        self.assertEqual(call("POST", "/api/v1/contact", CONTACT, content_type=None).status, 422)
+        with SessionLocal() as db:
+            self.assertEqual(db.query(models.ContactMessage).count(), 1)
+
+
 class ListSizeTests(ApiCase):
     def test_visitor_lists_have_a_maximum(self):
         for path in (self.comments, "/api/v1/contact/comments"):
