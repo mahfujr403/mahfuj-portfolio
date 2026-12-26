@@ -42,16 +42,9 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
             </p>
 
             {/* Factual Positioning Headline */}
-            <h2 className="text-base sm:text-lg font-medium text-foreground/90 leading-snug tracking-normal [word-spacing:0.18em] max-w-2xl lg:max-w-3xl xl:max-w-4xl text-balance mb-3">
-              {profile.headline || "I build computer vision models into web applications you can open and test."}
+            <h2 className="text-base sm:text-lg font-medium text-foreground/90 leading-snug tracking-normal [word-spacing:0.18em] max-w-2xl text-balance mb-8">
+              {profile.headline || "I take computer vision models from research to deployment: 10 peer-reviewed papers, 2 live AI apps and 1,200+ automated tests."}
             </h2>
-
-            {/* Impact Statement */}
-            {profile.impactStatement && (
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed tracking-normal [word-spacing:0.16em] max-w-2xl lg:max-w-3xl xl:max-w-4xl text-balance mb-8">
-                {profile.impactStatement}
-              </p>
-            )}
 
             {/* Action Hierarchy: Primary, Secondary, Link */}
             <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-2.5 sm:gap-4 mb-8">
@@ -59,7 +52,7 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
                 href="#projects"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-md hover:bg-primary-hover active:scale-[0.99] transition-colors shadow-xs select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] w-full sm:w-auto"
               >
-                <span>See the projects</span>
+                <span>Explore projects</span>
                 <ArrowRight size={15} />
               </a>
 
@@ -71,7 +64,7 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
                   className="inline-flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 bg-secondary text-foreground border border-border text-sm font-medium rounded-md hover:bg-secondary/80 hover:border-border-active active:scale-[0.99] transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] w-full sm:w-auto"
                 >
                   <Download size={15} className="text-muted-foreground" />
-                  <span>Open CV</span>
+                  <span>Open Resume</span>
                 </a>)}
 
                 <a
