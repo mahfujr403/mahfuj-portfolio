@@ -89,6 +89,11 @@ _DETAIL_CACHE = "public, max-age=600, s-maxage=600, stale-while-revalidate=120"
 
 
 
+# Without a fixed order, editing a row can move it in the list. The previous and
+# next links use the same order.
+_PUBLICATION_ORDER = (models.Publication.year.desc(), models.Publication.id.desc())
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -112,10 +117,10 @@ def get_homepage(response: Response, db: Session = Depends(get_db)):
     publication_count = db.query(models.Publication).count()
 
     # Projects (homepage shows 6)
-    projects = db.query(models.Project).limit(6).all()
+    projects = db.query(models.Project).order_by(models.Project.id.asc()).limit(6).all()
 
     # Publications (homepage shows 3)
-    publications = db.query(models.Publication).limit(3).all()
+    publications = db.query(models.Publication).order_by(*_PUBLICATION_ORDER).limit(3).all()
 
     # Skills (eager-load to avoid N+1)
     cats = (
@@ -198,7 +203,7 @@ def list_projects(
     q = db.query(models.Project)
     if techStack:
         q = q.filter(models.Project.tech_stack.any(techStack))
-    projects = q.offset(offset).limit(limit).all()
+    projects = q.order_by(models.Project.id.asc()).offset(offset).limit(limit).all()
     return projects
 
 
@@ -245,7 +250,7 @@ def delete_project(slug: str, db: Session = Depends(get_db), _=Depends(require_a
 @app.get("/api/v1/publications", response_model=List[schemas.PublicationListItem])
 def list_publications(response: Response, limit: int = Query(10, ge=1, le=1000), offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = _LIST_CACHE
-    pubs = db.query(models.Publication).offset(offset).limit(limit).all()
+    pubs = db.query(models.Publication).order_by(*_PUBLICATION_ORDER).offset(offset).limit(limit).all()
     return pubs
 
 
@@ -277,7 +282,7 @@ def get_publication_neighbors(slug: str, response: Response, db: Session = Depen
     response.headers["Cache-Control"] = _LIST_CACHE
     rows = (
         db.query(models.Publication.id, models.Publication.slug, models.Publication.title)
-        .order_by(models.Publication.year.desc(), models.Publication.id.desc())
+        .order_by(*_PUBLICATION_ORDER)
         .all()
     )
     idx = next((i for i, r in enumerate(rows) if r.slug == slug), None)

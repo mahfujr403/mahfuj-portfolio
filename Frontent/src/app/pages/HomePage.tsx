@@ -13,7 +13,7 @@ export default function HomePage() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    document.title = "Md. Mahfujur Rahman — AI Engineer & Researcher";
+    document.title = "Md. Mahfujur Rahman | Machine Learning Engineer";
   }, []);
 
   useEffect(() => {

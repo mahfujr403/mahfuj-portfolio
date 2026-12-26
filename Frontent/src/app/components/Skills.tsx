@@ -32,7 +32,7 @@ export default function Skills({ skills: propSkills }: { skills?: Array<{ catego
 
           {/* Factual Context - Unmodified Existing Description */}
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-            Comprehensive toolkit spanning mathematical model research, deep learning frameworks, and production MLOps systems.
+            Languages, frameworks and tools I have used in my projects and research.
           </p>
         </div>
 

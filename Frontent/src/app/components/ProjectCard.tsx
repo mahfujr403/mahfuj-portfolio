@@ -30,7 +30,7 @@ function getProjectEngineeringDescriptors(project: any): {
         {
           label: "System Focus",
           value: "5-Class Histopathology Classification",
-          detail: "Lung & Colon tissue pathology decision support",
+          detail: "Research prototype, not clinically validated",
         },
         {
           label: "Architecture",
@@ -48,7 +48,7 @@ function getProjectEngineeringDescriptors(project: any): {
         {
           label: "System Scope",
           value: "Multi-Class Fish Disease Classification",
-          detail: "Aquaculture pathology & disease epidemiology",
+          detail: "Seven classes, from fish photos",
         },
         {
           label: "Architecture",
@@ -71,7 +71,7 @@ function getProjectEngineeringDescriptors(project: any): {
       },
       {
         label: "Architecture",
-        value: typeof fallbackArch === "string" ? fallbackArch : "End-to-End System",
+        value: typeof fallbackArch === "string" ? fallbackArch : "Web application",
       },
     ],
   };
@@ -178,7 +178,7 @@ export default function ProjectCard({ project, featured = false, orientation = "
             {/* Architecture Category Badge */}
             <div className="absolute top-4 left-4 z-10">
               <div className="inline-flex items-center px-2.5 py-1 rounded-[4px] text-xs font-mono bg-[#0B0E14]/90 border border-border text-foreground/80 font-medium select-none">
-                <span>Featured System</span>
+                <span>Featured project</span>
               </div>
             </div>
 

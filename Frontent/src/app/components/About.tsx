@@ -31,49 +31,49 @@ export default function About({
     {
       icon: FolderGit2,
       value: `${projectCount}`,
-      label: projectCount === 1 ? "End-to-End System" : "End-to-End Systems",
+      label: projectCount === 1 ? "Live Project" : "Live Projects",
       isNumeric: true,
     },
     {
       icon: Trophy,
-      value: "Regional Contestant",
-      label: "ICPC",
+      value: "99th of 219",
+      label: "ICPC Asia Dhaka Regional 2023",
       isNumeric: false,
     },
   ];
 
   const researchPillars = [
     {
-      title: "Medical AI & Oncology",
-      desc: "Deep convolutional networks for early cancer diagnosis, histopathological classification, and automated clinical prediction.",
-      tag: "PyTorch · Computer Vision · ResNet/DenseNet",
+      title: "Medical imaging research",
+      desc: "Image classification for lung and colon tissue and brain MRI. Research only.",
+      tag: "TensorFlow · Keras",
       icon: Activity,
       accent: "from-[#00f2fe]/20 to-[#38bdf8]/10",
       border: "hover:border-[#00f2fe]/40",
       iconColor: "text-[#00f2fe]",
     },
     {
-      title: "Aquatic Epidemiology",
-      desc: "Applied deep learning pipelines for fish disease classification and ecological resilience modeling in aquaculture.",
-      tag: "Deep Learning · Bio-Informatics · YOLOv8",
+      title: "Applied computer vision",
+      desc: "A fish disease classifier with seven classes, deployed as a web application.",
+      tag: "TensorFlow Lite · Flask",
       icon: ShieldCheck,
       accent: "from-[#38bdf8]/20 to-[#818cf8]/10",
       border: "hover:border-[#38bdf8]/40",
       iconColor: "text-[#38bdf8]",
     },
     {
-      title: "Production ML Systems",
-      desc: "Ultra-low-latency FastAPI backends, ONNX runtime acceleration, Docker containerization, and edge inference pipelines.",
-      tag: "FastAPI · Docker · Render · PostgreSQL",
+      title: "Model deployment",
+      desc: "Tested APIs, database migrations, containers and continuous integration.",
+      tag: "FastAPI · PostgreSQL · Docker",
       icon: Cpu,
       accent: "from-[#818cf8]/20 to-[#c084fc]/10",
       border: "hover:border-[#818cf8]/40",
       iconColor: "text-[#818cf8]",
     },
     {
-      title: "Algorithmic Foundation",
-      desc: "ICPC Asia Regional contestant with rigorous competitive programming background in graph theory & mathematical optimization.",
-      tag: "C++ · Data Structures · Algorithms",
+      title: "Problem solving",
+      desc: "99th of 219 teams at the ICPC Asia Dhaka Regional 2023.",
+      tag: "C++ · Algorithms",
       icon: Terminal,
       accent: "from-[#c084fc]/20 to-[#00f2fe]/10",
       border: "hover:border-[#c084fc]/40",
@@ -101,7 +101,7 @@ export default function About({
 
           {/* Subtext */}
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-            Bridging algorithmic precision and clinical deep learning to deploy reliable artificial intelligence.
+            Machine learning engineer working on computer vision, from trained model to working application.
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export default function About({
           {/* Bio Narrative */}
           <div className="lg:col-span-7 text-left space-y-4">
             <h3 className="text-xl sm:text-2xl font-bold font-display text-foreground leading-snug">
-              Background &amp; Core Mission
+              Background
             </h3>
 
             {profile.bio ? (

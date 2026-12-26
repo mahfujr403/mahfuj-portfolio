@@ -39,12 +39,12 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
 
             {/* Static Role / Specialization (No typewriter, no blinking cursor, no gradient) */}
             <p className="text-xl sm:text-2xl font-semibold font-display text-primary tracking-tight mb-4">
-              {profile.tagline || "Machine Learning Engineer & Researcher"}
+              {profile.tagline || "Machine Learning Engineer"}
             </p>
 
             {/* Factual Positioning Headline */}
             <h2 className="text-base sm:text-lg font-medium text-foreground/90 leading-snug tracking-normal [word-spacing:0.18em] max-w-2xl lg:max-w-3xl xl:max-w-4xl text-balance mb-3">
-              {profile.headline || "Specializing in Deep Learning, Computer Vision, and Production ML Systems."}
+              {profile.headline || "I build computer vision models into web applications you can open and test."}
             </h2>
 
             {/* Impact Statement */}
@@ -60,7 +60,7 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
                 href="#projects"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-md hover:bg-primary-hover active:scale-[0.99] transition-colors shadow-xs select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] w-full sm:w-auto"
               >
-                <span>Explore Projects</span>
+                <span>See the projects</span>
                 <ArrowRight size={15} />
               </a>
 

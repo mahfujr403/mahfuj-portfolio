@@ -81,7 +81,7 @@ export default function AllPublicationsPage() {
             Complete Publications Index
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
-            Full bibliography of scientific papers in deep learning, medical imaging oncology, and computer vision published in peer-reviewed journals and international conference proceedings.
+            Peer-reviewed conference papers, with authors in the published order.
           </p>
         </div>
 
