@@ -146,9 +146,9 @@ export default function BlogDetailPage() {
           <div className="flex flex-wrap items-center gap-2 mb-4">
             <Badge variant="default" className="text-xs">
               <BookOpen size={11} className="mr-1" />
-              {blog.category}
+              {blog.category ?? "Engineering Note"}
             </Badge>
-            {blog.tags.map((tag: string) => (
+            {(blog.tags ?? []).map((tag: string) => (
               <Badge key={tag} variant="secondary" className="text-xs">
                 {tag}
               </Badge>
@@ -160,15 +160,21 @@ export default function BlogDetailPage() {
           </h1>
 
           <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-muted-foreground mb-8 pb-5 border-b border-border/60">
-            <div className="flex items-center gap-1.5">
-              <User size={13} className="text-primary" />
-              <span>{blog.author}</span>
-            </div>
-            <span>•</span>
-            <div className="flex items-center gap-1.5">
-              <Calendar size={13} className="text-primary" />
-              <span>{formatDate(blog.publishedDate)}</span>
-            </div>
+            {blog.author && (
+              <div className="flex items-center gap-1.5">
+                <User size={13} className="text-primary" />
+                <span>{blog.author}</span>
+              </div>
+            )}
+            {blog.publishedDate && (
+              <>
+                {blog.author && <span>•</span>}
+                <div className="flex items-center gap-1.5">
+                  <Calendar size={13} className="text-primary" />
+                  <span>{formatDate(blog.publishedDate)}</span>
+                </div>
+              </>
+            )}
             {blog.readTime && (
               <>
                 <span>•</span>

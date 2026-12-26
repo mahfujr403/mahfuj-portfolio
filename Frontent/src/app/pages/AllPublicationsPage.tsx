@@ -24,7 +24,7 @@ export default function AllPublicationsPage() {
   }, []);
 
   const domains = useMemo(() => {
-    const uniqueDomains = Array.from(new Set(publications.map((p) => p.domain)));
+    const uniqueDomains = Array.from(new Set(publications.map((p) => p.domain).filter(Boolean)));
     return ["all", ...uniqueDomains];
   }, [publications]);
 
@@ -35,9 +35,7 @@ export default function AllPublicationsPage() {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
         (pub) =>
-          pub.title.toLowerCase().includes(query) ||
-          pub.venue.toLowerCase().includes(query) ||
-          pub.contributionSummary.toLowerCase().includes(query)
+          [pub.title, pub.venue, pub.contributionSummary].some((text) => text?.toLowerCase().includes(query))
       );
     }
 
@@ -48,9 +46,9 @@ export default function AllPublicationsPage() {
     filtered = [...filtered].sort((a, b) => {
       switch (sortBy) {
         case "year-desc":
-          return b.year - a.year;
+          return (b.year ?? 0) - (a.year ?? 0);
         case "year-asc":
-          return a.year - b.year;
+          return (a.year ?? 0) - (b.year ?? 0);
         case "title":
           return a.title.localeCompare(b.title);
         default:
