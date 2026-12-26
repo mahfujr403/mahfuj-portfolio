@@ -173,10 +173,11 @@ class CommentCreate(BaseModel):
 
 
 class CommentOut(BaseModel):
+    """Public shape of a comment. Never add the visitor's email here."""
+
     id: int
     blog_id: int
     author: str
-    author_email: Optional[EmailStr]
     content: str
     parent_id: Optional[int]
     created_at: Optional[datetime]
@@ -204,7 +205,7 @@ class AchievementCreate(BaseModel):
 class ContactMessageCreate(BaseModel):
     name: str
     email: EmailStr
-    subject: Optional[str] 
+    subject: Optional[str] = None
     message: str
 
 

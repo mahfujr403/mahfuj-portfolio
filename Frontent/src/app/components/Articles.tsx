@@ -45,7 +45,7 @@ export default function Articles({ articles: propArticles }: { articles?: any[] 
 
           {/* Factual Context - Unmodified Existing Description */}
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-            Deep dives into deep learning research, model optimization, FastAPI deployment, and production ML architecture.
+            Notes on research and machine learning.
           </p>
         </div>
 

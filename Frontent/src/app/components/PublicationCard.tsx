@@ -21,13 +21,12 @@ function getBibtexString(data: any): string {
   const authorList = Array.isArray(data.authors) && data.authors.length > 0
     ? data.authors.join(" and ")
     : "Rahman, Md. Mahfujur and others";
-  const citeKey = `rahman${data.year || "2024"}${data.slug ? data.slug.split("-")[0] : "research"}`;
+  const citeKey = `rahman${data.year || ""}${data.slug ? data.slug.split("-")[0] : "research"}`;
   
-  return `@article{${citeKey},
+  return `@inproceedings{${citeKey},
   title = {${data.title || "Research Publication"}},
   author = {${authorList}},
-  journal = {${data.venue || data.publisher || "Peer-Reviewed Publication"}},
-  year = {${data.year || "2024"}}${data.doiUrl ? `,\n  doi = {${data.doiUrl.replace("https://doi.org/", "")}}` : ""}${data.paperUrl ? `,\n  url = {${data.paperUrl}}` : ""}
+  booktitle = {${data.venue || data.publisher || "Conference proceedings"}}${data.year ? `,\n  year = {${data.year}}` : ""}${data.doiUrl ? `,\n  doi = {${data.doiUrl.replace("https://doi.org/", "")}}` : ""}${data.paperUrl ? `,\n  url = {${data.paperUrl}}` : ""}
 }`;
 }
 
@@ -35,7 +34,7 @@ function getApaString(data: any): string {
   const authorList = Array.isArray(data.authors) && data.authors.length > 0
     ? data.authors.join(", ")
     : "Rahman, M. M., et al.";
-  return `${authorList} (${data.year || "2024"}). ${data.title}. ${data.venue || data.publisher || "Peer-Reviewed Publication"}.${data.doiUrl ? ` ${data.doiUrl}` : ""}`;
+  return `${authorList} (${data.year || "n.d."}). ${data.title}. ${data.venue || data.publisher || "Conference proceedings"}.${data.doiUrl ? ` ${data.doiUrl}` : ""}`;
 }
 
 export default function PublicationCard({ publication, compact = false }: PublicationCardProps) {
@@ -162,7 +161,6 @@ export default function PublicationCard({ publication, compact = false }: Public
         {/* Primary Title */}
         <Link
           to={`/publications/${data.slug}`}
-          state={{ publication: data }}
           className="block group/title mb-2.5"
         >
           <h3 className="text-lg sm:text-xl font-bold font-display text-foreground group-hover/title:text-primary transition-colors leading-snug">
@@ -253,7 +251,6 @@ export default function PublicationCard({ publication, compact = false }: Public
 
             <Link
               to={`/publications/${data.slug}`}
-              state={{ publication: data }}
               onMouseEnter={prefetchPublication}
               className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors group/link py-1 select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm"
             >
@@ -299,7 +296,7 @@ export default function PublicationCard({ publication, compact = false }: Public
           </div>
 
           {/* Title */}
-          <Link to={`/publications/${data.slug}`} state={{ publication: data }}>
+          <Link to={`/publications/${data.slug}`}>
             <h3 className="text-base sm:text-lg font-bold font-display text-foreground group-hover:text-primary mb-2 transition-colors line-clamp-2 leading-snug">
               {data.title}
             </h3>
@@ -361,7 +358,6 @@ export default function PublicationCard({ publication, compact = false }: Public
 
           <Link
             to={`/publications/${data.slug}`}
-            state={{ publication: data }}
             onMouseEnter={prefetchPublication}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors ml-auto group/link py-1 select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm"
           >

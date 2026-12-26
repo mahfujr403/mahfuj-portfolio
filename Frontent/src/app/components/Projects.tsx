@@ -37,7 +37,7 @@ export default function Projects({ projects: propProjects }: { projects?: any[] 
 
           {/* Factual Context - Unmodified Existing Description */}
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-            Production-grade deep learning systems from applied research pipelines to low-latency edge deployment.
+            Two image classifiers, each built into a web application you can open and try.
           </p>
         </div>
 

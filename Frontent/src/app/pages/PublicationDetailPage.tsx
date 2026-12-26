@@ -1,5 +1,5 @@
 import DOMPurify from "dompurify";
-import { useParams, Link, useLocation } from "react-router";
+import { useParams, Link } from "react-router";
 import { useState, useEffect } from "react";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -7,14 +7,13 @@ import { ExternalLink, ArrowLeft, ArrowRight, FileText, Database, Beaker, Trendi
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { usePublicationDetail } from "../hooks/usePublications";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 export default function PublicationDetailPage() {
   const { slug } = useParams();
-  const location = useLocation();
-  const routePublication = (location.state as any)?.publication;
   const [isProofModalOpen, setIsProofModalOpen] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const { publication, previousPublication, nextPublication, loading, error } = usePublicationDetail(slug, routePublication);
+  const { publication, previousPublication, nextPublication, loading, error } = usePublicationDetail(slug);
 
   useEffect(() => {
     try {
@@ -24,13 +23,11 @@ export default function PublicationDetailPage() {
     }
   }, [slug]);
 
-  useEffect(() => {
-    if (publication?.title) {
-      document.title = `${publication.title} — Publications | Md. Mahfujur Rahman`;
-    } else {
-      document.title = "Publication Details — Md. Mahfujur Rahman";
-    }
-  }, [publication?.title]);
+  usePageMeta(
+    publication?.title ? `${publication.title} | Md. Mahfujur Rahman` : "Publication | Md. Mahfujur Rahman",
+    publication?.tldr || publication?.contributionSummary,
+    { hidden: !publication && !loading },
+  );
 
   if (loading && !publication) {
     return (
@@ -53,7 +50,7 @@ export default function PublicationDetailPage() {
     );
   }
 
-  if (!loading && (error || !publication)) {
+  if (!publication) {
     return (
       <div className="min-h-screen pt-24 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center bg-card border border-border rounded-[10px]">
@@ -130,7 +127,7 @@ export default function PublicationDetailPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 {publication.venue && (
                   <div className="p-3.5 rounded-lg bg-secondary/40 border border-border">
-                    <p className="text-xs font-mono uppercase text-muted-foreground mb-1">Indexed Venue</p>
+                    <p className="text-xs font-mono uppercase text-muted-foreground mb-1">Venue</p>
                     <p className="text-sm font-semibold text-foreground flex items-center gap-2">
                       <BookOpen size={15} className="text-primary shrink-0" />
                       <span>{publication.venue}</span>
@@ -431,7 +428,7 @@ export default function PublicationDetailPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
                       <Rocket className="text-emerald-400 size-5" />
-                      <span>Deployment & Clinical Translation</span>
+                      <span>Related application</span>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -500,7 +497,7 @@ export default function PublicationDetailPage() {
                 {hasKeyResults && (
                   <Card className="bg-card border-border shadow-xs">
                     <CardHeader>
-                      <CardTitle className="text-foreground font-display text-base">Key Experimental Results</CardTitle>
+                      <CardTitle className="text-foreground font-display text-base">Results reported in the paper</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-2.5">

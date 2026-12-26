@@ -1,6 +1,6 @@
 import { apiFetch } from "./apiClient";
 
-function normalizeProfile(p: any) {
+export function normalizeProfile(p: any) {
   if (!p) return p;
   return {
     name: p.name ?? p.full_name ?? p.fullName,

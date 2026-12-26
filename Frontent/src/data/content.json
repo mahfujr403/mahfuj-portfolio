@@ -1,0 +1,753 @@
+{
+  "profile": {
+    "name": "Md. Mahfujur Rahman",
+    "tagline": "Machine Learning Engineer",
+    "headline": "I build computer vision models into web applications you can open and test.",
+    "impactStatement": "Two live projects. 10 peer-reviewed conference papers, two as first author.",
+    "bio": "I am interested in what happens after a model is trained: how it is served, how it is tested, and how it behaves when an input is wrong. My main project, OncoVision AI, has a FastAPI backend with more than 1,200 automated tests. I worked as an ML Research Engineer at King's Lab, Varendra University, from December 2024 to May 2026.",
+    "profileImage": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1763322584/team-members/jpxxzw55sdnkfbyjmong.jpg",
+    "resumeUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1795073576/Md__Mahfujur_Rahman_Resume_Resume.pdf",
+    "email": "mahfujr403@gmail.com",
+    "phone": "+8801771431724",
+    "location": "Cumilla, Bangladesh",
+    "socialLinks": [
+      {
+        "url": "https://linkedin.com/in/mahfujr403",
+        "icon": "linkedin",
+        "platform": "LinkedIn"
+      },
+      {
+        "url": "https://github.com/mahfujr403",
+        "icon": "github",
+        "platform": "GitHub"
+      },
+      {
+        "url": "https://scholar.google.com/citations?user=ssuw-WEAAAAJ&hl=en",
+        "icon": "googleScholar",
+        "platform": "Google Scholar"
+      }
+    ],
+    "contactCta": "Hiring for an ML, computer vision or applied AI role? Email me the job description. I will reply with the project that fits it best."
+  },
+  "stats": {
+    "projects": 2,
+    "publications": 10
+  },
+  "projects": [
+    {
+      "slug": "oncovision-ai",
+      "title": "OncoVision AI",
+      "summary": "A histopathology image classifier with a tested backend. Research prototype, not clinically validated.",
+      "techStack": [
+        "FastAPI",
+        "Hugging Face Hub",
+        "Docker",
+        "PostgreSQL",
+        "TensorFlow/Keras",
+        "SQLAlchemy",
+        "Render",
+        "Python 3.10",
+        "React 19",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS"
+      ],
+      "githubUrl": "https://github.com/mahfujr403/OncoVision",
+      "liveDemoUrl": "https://oncovision-live.netlify.app/",
+      "imageUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1787985988/oncovision_lm7bt3.png",
+      "tag": "featured",
+      "id": 1,
+      "problemStatement": "A classifier in a notebook cannot be used or checked by anyone else. I wanted a complete application around one, with accounts, history and tests.",
+      "dataset": {
+        "name": "LC25000",
+        "size": "25,000 images",
+        "source": "Kaggle",
+        "preprocessing": [
+          "Resize",
+          "Normalization",
+          "Tensor conversion"
+        ]
+      },
+      "model": {
+        "framework": "TensorFlow/Keras",
+        "architecture": "Weighted ensemble of MobileNetV2, DenseNet121, and EfficientNetV2B0+ResNet50 Feature Fusion",
+        "details": "Limits: it has not been tested on an independent dataset, its check for pictures that are not tissue lets some through, and its scores are not calibrated probabilities. The free demo server currently runs two of the three models."
+      },
+      "systemArchitecture": "User → React SPA → FastAPI (/api/v1) → Services → Repositories → PostgreSQL (Neon)\n       ↓\n   AI Runtime Manager → Model Registry → Hugging Face Hub (Model Download) → Prediction Engine → Ensemble Engine → Prediction History",
+      "metrics": null,
+      "deployment": "Render",
+      "optimization": [
+        "Memory-aware hybrid model loading (startup + lazy)",
+        "Checksum-verified cached model downloads from Hugging Face Hub",
+        "Sequential per-model inference to bound peak memory usage"
+      ],
+      "challenges": [
+        "Fitting several models into a small server. They run one after another, are downloaded only when needed, and are checked against a checksum."
+      ],
+      "learnings": [
+        "Manifest-driven model configuration makes the system easier to extend without code changes"
+      ],
+      "apiDocs": [
+        {
+          "method": "POST",
+          "endpoint": "/api/v1/predictions",
+          "description": "Upload a histopathology image and receive an ensemble prediction"
+        },
+        {
+          "method": "GET",
+          "endpoint": "/api/v1/predictions/history",
+          "description": "Paginated, filterable prediction history"
+        },
+        {
+          "method": "GET",
+          "endpoint": "/api/v1/reports/export/pdf",
+          "description": "Download a PDF prediction report"
+        }
+      ],
+      "resultsVisualization": null,
+      "createdAt": "2026-12-26T07:33:10",
+      "updatedAt": "2026-12-26T07:33:10"
+    },
+    {
+      "slug": "fish-disease",
+      "title": "Aquatic Disease Classifier",
+      "summary": "A web application that sorts fish photos into seven classes. A demo, not tested on farms.",
+      "techStack": [
+        "Flask",
+        "TensorFlow Lite",
+        "Hugging Face Hub",
+        "NumPy",
+        "Cloudinary",
+        "Render + Gunicorn"
+      ],
+      "githubUrl": "https://github.com/mahfujr403/Aquatic-Epidemiology---Fish-Disease-Classification",
+      "liveDemoUrl": "https://fish-disease.onrender.com/",
+      "imageUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1778869250/home_lbafin.png",
+      "tag": "Flask",
+      "id": 2,
+      "problemStatement": "Fish diseases can look alike in photos. The app shows how a trained model responds to a new image.",
+      "dataset": {
+        "name": "Freshwater Fish Disease Aquaculture in South Asia",
+        "source": "Kaggle"
+      },
+      "model": {
+        "framework": "TensorFlow",
+        "architecture": "Feature Fusion of ResNet50-EfficientNetV2-B0"
+      },
+      "systemArchitecture": "User → Flask → Preprocess → TFLite Model → Prediction → Database → UI\n       ↓\n   Hugging Face (Model Download)",
+      "metrics": null,
+      "deployment": "Render",
+      "optimization": [
+        "Runs as a TensorFlow Lite model"
+      ],
+      "challenges": [
+        "Keeping the model small enough for a free server."
+      ],
+      "learnings": [
+        "Compress the model before deployment."
+      ],
+      "apiDocs": null,
+      "resultsVisualization": null,
+      "createdAt": "2026-12-26T07:33:10",
+      "updatedAt": "2026-12-26T07:33:10"
+    }
+  ],
+  "publications": [
+    {
+      "slug": "geopolitical-instability-peccii",
+      "title": "Using ENSO Climate Anomalies and Socio-Economic Indicators to Predict Geopolitical Instability: A Comparative Machine Learning Method",
+      "venue": "2026 International Conference on Power, Electronics, Communications, Computing, and Intelligent Infrastructure (PECCII)",
+      "publisher": "IEEE",
+      "type": "Conference",
+      "year": 2026,
+      "domain": "Climate and Socio-Economics",
+      "id": 11,
+      "doiUrl": "10.1109/PECCII70991.2026.11662031",
+      "paperUrl": "https://doi.org/10.1109/PECCII70991.2026.11662031",
+      "proofUrl": null,
+      "eventPhotos": null,
+      "certificateUrl": null,
+      "authors": [
+        "Abdullah Al Bassam",
+        "Md. Mahfujur Rahman",
+        "Abdullah Tamim",
+        "Md. Mahmuduzzaman Ikbal",
+        "D. M. Asadujjaman"
+      ],
+      "problem": null,
+      "dataset": null,
+      "contributionSummary": "Compares machine learning methods for predicting geopolitical instability from climate and socio-economic data.",
+      "methodology": null,
+      "keyResults": null,
+      "tldr": "Compares machine learning methods for predicting geopolitical instability from climate and socio-economic data.",
+      "resultsVisualization": null,
+      "deployment": null,
+      "challenges": null,
+      "insights": null
+    },
+    {
+      "slug": "face-recognition",
+      "title": "Enhancing Face Recognition in Unconstrained Conditions Using Ensemble Deep Learning Models",
+      "venue": "International Conference on Big Data, IoT and Machine Learning",
+      "publisher": "Springer Nature",
+      "type": "Conference",
+      "year": 2026,
+      "domain": "Biometrics",
+      "id": 8,
+      "doiUrl": "10.1007/978-3-032-15764-5_49",
+      "paperUrl": "https://link.springer.com/chapter/10.1007/978-3-032-15764-5_49",
+      "proofUrl": null,
+      "eventPhotos": [
+        "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1763745243/publications/events/ngl1xq40pgqobq8xs8hj.jpg",
+        "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1763745599/publications/events/kd5tyeqiuxklck4pkxdp.jpg"
+      ],
+      "certificateUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1763745235/publications/certificates/owxtn2s0ui5pobehrrjx.jpg",
+      "authors": [
+        "D. M. Asadujjaman",
+        "Md. Mahfujur Rahman",
+        "Md. Mahmuduzzaman Ikbal",
+        "Abdullah Tamim",
+        "Mst. Jannatul Ferdous"
+      ],
+      "problem": "Accurate face recognition in real-world environments is challenging due to variations in lighting, facial expressions, occlusions, and pose, which reduce the reliability of conventional recognition systems.",
+      "dataset": [
+        {
+          "name": "CelebA-Spoof",
+          "size": "625,537 images",
+          "source": "Kaggle"
+        }
+      ],
+      "contributionSummary": "Improved recognition robustness under low illumination, occlusion, and facial expression variations.",
+      "methodology": null,
+      "keyResults": [
+        "Ensemble model achieved 99.86% accuracy.",
+        "DenseNet169 reached 99.52% accuracy.",
+        "Ensemble improved recognition robustness."
+      ],
+      "tldr": "Developed an ensemble deep learning framework for accurate and robust face recognition under challenging real-world conditions.",
+      "resultsVisualization": null,
+      "deployment": null,
+      "challenges": [
+        "Handling low-light and poor image quality.",
+        "Recognizing partially occluded faces.",
+        "Managing variations in facial expressions and pose."
+      ],
+      "insights": [
+        "Ensemble learning significantly improves face recognition accuracy and robustness.",
+        "Combining complementary CNN architectures yields better performance than individual models.",
+        "Real-world face recognition requires models resilient to lighting, occlusion, and expression changes."
+      ]
+    },
+    {
+      "slug": "lung-colon-cancer-bim",
+      "title": "An Integrated Deep Learning Methodology for the Automated Histopathological Differentiation of Lung Throughout Colon Cancer",
+      "venue": "International Conference on Big Data, IoT and Machine Learning",
+      "publisher": "Springer Nature",
+      "type": "Conference",
+      "year": 2026,
+      "domain": "Medical Imaging",
+      "id": 7,
+      "doiUrl": "10.1007/978-3-032-15346-3_27",
+      "paperUrl": "https://link.springer.com/chapter/10.1007/978-3-032-15346-3_27",
+      "proofUrl": null,
+      "eventPhotos": [
+        "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1763745243/publications/events/ngl1xq40pgqobq8xs8hj.jpg",
+        "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1763745599/publications/events/kd5tyeqiuxklck4pkxdp.jpg"
+      ],
+      "certificateUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1763745592/publications/certificates/iylocyermwsb3wxk8vkj.jpg",
+      "authors": [
+        "Fahud Ahmmed",
+        "Md. Zahid Hasan",
+        "Md. Mahmuduzzaman Ikbal",
+        "Md. Mahfujur Rahman",
+        "D. M. Asadujjaman"
+      ],
+      "problem": "Accurate histopathological classification of colon and lung cancer is challenging due to complex tissue patterns, making manual diagnosis time-consuming, subjective, and prone to variability.",
+      "dataset": [
+        {
+          "name": "Histopathological Images of Colon and Lung Cancer",
+          "size": "N/A",
+          "source": "Kaggle"
+        }
+      ],
+      "contributionSummary": "Evaluated DenseNet169, DenseNet201, and ResNet152V2 to identify the most effective architecture.",
+      "methodology": null,
+      "keyResults": [
+        "Achieved 99.74% classification accuracy using DenseNet201."
+      ],
+      "tldr": "Compares three transfer learning models for lung and colon tissue images.",
+      "resultsVisualization": null,
+      "deployment": null,
+      "challenges": [
+        "Distinguishing visually similar cancer tissue patterns.",
+        "Reducing variability in manual histopathological diagnosis."
+      ],
+      "insights": null
+    },
+    {
+      "slug": "food-prices",
+      "title": "Forecasting Food Prices with Transformer Models Using the Informer Approach on WFP Data",
+      "venue": "2026 IEEE 2nd International Conference on Quantum Photonics, Artificial Intelligence & Networking (QPAIN)",
+      "publisher": "IEEE",
+      "type": "Conference",
+      "year": 2026,
+      "domain": "Agri-Economics",
+      "id": 6,
+      "doiUrl": "10.1109/QPAIN69676.2026.11545961",
+      "paperUrl": "https://ieeexplore.ieee.org/abstract/document/11545961",
+      "proofUrl": null,
+      "eventPhotos": null,
+      "certificateUrl": null,
+      "authors": [
+        "D.M. Asadujjaman",
+        "Abdullah Tamim",
+        "Md. Mahmuduzzaman Ikbal",
+        "Md. Mahfujur Rahman",
+        "Abdullah Al Bassam"
+      ],
+      "problem": "Accurately forecasting global food prices is challenging due to volatile market conditions, missing data, and complex long-term temporal dependencies, limiting effective food security planning and policy decisions.",
+      "dataset": [
+        {
+          "name": "WFP Global Food Prices",
+          "size": "529 Time Series",
+          "source": "World Food Programme (WFP)"
+        }
+      ],
+      "contributionSummary": "Demonstrated the framework's potential for supporting data-driven agricultural and economic decision-making.",
+      "methodology": null,
+      "keyResults": [
+        "Informer outperformed LightGBM and the naïve baseline across all forecasting horizons."
+      ],
+      "tldr": "Applied transformer models to forecast global food prices with superior accuracy over traditional methods.",
+      "resultsVisualization": null,
+      "deployment": null,
+      "challenges": [
+        "Handling missing and irregular time-series data.",
+        "Capturing long-term temporal dependencies.",
+        "Forecasting under volatile market conditions."
+      ],
+      "insights": [
+        "Informer consistently outperformed traditional forecasting models.",
+        "Robust preprocessing significantly improved forecasting reliability.",
+        "Transformer models effectively captured long-term market trends."
+      ]
+    },
+    {
+      "slug": "mango-weather-impact-rajshahi",
+      "title": "Trend and Anomaly Detection of Weather Variables and Their Agro-Implications for Mango Cultivation in Rajshahi",
+      "venue": "2026 IEEE 2nd International Conference on Quantum Photonics, Artificial Intelligence & Networking (QPAIN)",
+      "publisher": "IEEE",
+      "type": "Conference",
+      "year": 2026,
+      "domain": "Agroinformatics",
+      "id": 4,
+      "doiUrl": "10.1109/QPAIN69676.2026.11545534",
+      "paperUrl": "https://ieeexplore.ieee.org/abstract/document/11545534",
+      "proofUrl": null,
+      "eventPhotos": null,
+      "certificateUrl": null,
+      "authors": [
+        "Abdullah Al Bassam",
+        "Abdullah Tamim",
+        "Md Mahfujur Rahman",
+        "Md Mahmuduzzaman Ikbal",
+        "DM Asadujjaman"
+      ],
+      "problem": "Climate variability makes it difficult to accurately assess and predict its impact on mango cultivation in Rajshahi.",
+      "dataset": [
+        {
+          "name": "BMD Daily Climate Dataset (2012–2023)",
+          "size": "Data unavailable",
+          "source": "Kaggle"
+        }
+      ],
+      "contributionSummary": "Developed a multi-model climate analysis and forecasting framework to assess the impact of climate change on mango cultivation in Rajshahi.",
+      "methodology": null,
+      "keyResults": [
+        "Detected increasing heat stress and climate variability",
+        "Forecasted continued warming with slight humidity recovery by 2030"
+      ],
+      "tldr": "Applied time-series analysis and forecasting to assess the impact of climate change on mango cultivation in Rajshahi.",
+      "resultsVisualization": null,
+      "deployment": null,
+      "challenges": [
+        "Preparing long-term climate time-series data for analysis and forecasting",
+        "Handling seasonal variability, missing values, and data inconsistencies",
+        "Comparing multiple forecasting models to identify the best-performing approach",
+        "Interpreting climate trends and translating them into actionable agricultural insights"
+      ],
+      "insights": [
+        "Rising temperatures and changing humidity patterns directly impact mango cultivation.",
+        "Multi-model forecasting provides more reliable long-term climate predictions.",
+        "Historical climate data can reveal hidden seasonal patterns and extreme events.",
+        "Climate analytics enables informed decisions for sustainable agriculture and water management."
+      ]
+    },
+    {
+      "slug": "ocr-icdsa",
+      "title": "Recognizing Bangla Numerals: A Deep Learning Approach on a Novel Handwritten Dataset",
+      "venue": "International Conference on Data Science and Applications",
+      "publisher": "Springer Nature",
+      "type": "Conference",
+      "year": 2026,
+      "domain": "Optical Character Recognition (OCR)",
+      "id": 3,
+      "doiUrl": "10.1007/978-3-032-10783-1_8",
+      "paperUrl": "https://link.springer.com/chapter/10.1007/978-3-032-10783-1_8",
+      "proofUrl": null,
+      "eventPhotos": null,
+      "certificateUrl": null,
+      "authors": [
+        "Md Mahfujur Rahman",
+        "DM Asadujjaman",
+        "Md Mahmuduzzaman Ikbal",
+        "Md Solaiman Shakil",
+        "Abdullah Tamim",
+        "Md Mahfujur Rahman",
+        "Sabina Yasmin"
+      ],
+      "problem": "Limited availability of large, diverse Bangla OCR datasets restricts the development of robust and generalized handwritten numeral recognition models.",
+      "dataset": [
+        {
+          "name": "Novel Primary Dataset",
+          "size": "6.5k",
+          "source": "Collected by our team"
+        }
+      ],
+      "contributionSummary": "Introduced a primary Bangla handwritten numeral dataset and achieved 99.52% accuracy using ensemble learning.",
+      "methodology": null,
+      "keyResults": [
+        "Ensemble Accuracy: 99.52%",
+        "Best Individual Accuracy (VGG19): 99.35%"
+      ],
+      "tldr": "Introduced a primary Bangla handwritten numeral dataset and demonstrated improved recognition using ensemble deep learning.",
+      "resultsVisualization": null,
+      "deployment": null,
+      "challenges": [
+        "Building a novel Bangla handwritten numeral dataset from scratch required collecting samples from a large number of participants.",
+        "Ensuring consistent image quality and accurate labeling across thousands of handwritten samples.",
+        "Preprocessing and standardizing diverse handwritten images for deep learning model training.",
+        "Improving model generalization across both the proposed and benchmark datasets using ensemble learning."
+      ],
+      "insights": [
+        "Dataset quality had a greater impact on performance than increasing model complexity.",
+        "Combining multiple CNN models produced more reliable predictions than standalone models.",
+        "Training on both a novel and benchmark dataset improved model robustness.",
+        "Careful preprocessing and data standardization were key to achieving 99.52% accuracy."
+      ]
+    },
+    {
+      "slug": "fish-disease-detection",
+      "title": "Revolutionizing Aquatic Epidemiology: A Scalable Deep Learning Framework for Disease Detection and Enhancing Environmental Resilience",
+      "venue": "2025 28th International Conference on Computer and Information Technology (ICCIT)",
+      "publisher": "IEEE",
+      "type": "Conference",
+      "year": 2025,
+      "domain": "Aquaculture",
+      "id": 10,
+      "doiUrl": "10.1109/ICCIT68739.2025.11491711",
+      "paperUrl": "https://ieeexplore.ieee.org/abstract/document/11491711",
+      "proofUrl": null,
+      "eventPhotos": null,
+      "certificateUrl": null,
+      "authors": [
+        "Md Mahmuduzzaman Ikbal",
+        "Md Mahfujur Rahman",
+        "DM Asadujjaman",
+        "Abdullah Al Bassam",
+        "Jannatul Ferdous",
+        "Md Toufikul Islam",
+        "Sabina Yasmin"
+      ],
+      "problem": "Delayed and manual fish disease diagnosis limits efficient aquaculture management, requiring automated AI-based detection systems.",
+      "dataset": [
+        {
+          "name": "Freshwater Fish Disease Aquaculture in South Asia",
+          "size": "N/A",
+          "source": "Kaggle"
+        }
+      ],
+      "contributionSummary": "Deep learning models for classifying fish diseases from photos.",
+      "methodology": null,
+      "keyResults": null,
+      "tldr": "Compares deep learning models that classify fish diseases from photos.",
+      "resultsVisualization": null,
+      "deployment": "<p>A related web application: <a href=\"/projects/fish-disease\">Aquatic Disease Classifier</a>.</p>",
+      "challenges": [
+        "Capturing subtle visual patterns of different fish diseases.",
+        "Handling variations in fish species, size, and environmental conditions.",
+        "Reducing misclassification between visually similar diseases."
+      ],
+      "insights": null
+    },
+    {
+      "slug": "colon-lung-cancer-iccit",
+      "title": "Polyarchitectural Deep Ensemble with Multimodal Feature Fusion for Histopathological Stratification of Colon and Lung Cancer",
+      "venue": "2025 28th International Conference on Computer and Information Technology (ICCIT)",
+      "publisher": "IEEE",
+      "type": "Conference",
+      "year": 2025,
+      "domain": "Medical Imaging",
+      "id": 9,
+      "doiUrl": "10.1109/ICCIT68739.2025.11491066",
+      "paperUrl": "https://ieeexplore.ieee.org/abstract/document/11491066",
+      "proofUrl": null,
+      "eventPhotos": null,
+      "certificateUrl": null,
+      "authors": [
+        "Md Mahfujur Rahman",
+        "DM Asadujjaman",
+        "Md Mahmuduzzaman Ikbal",
+        "Sultan Mahmud",
+        "Mst Jannatul Ferdous",
+        "Md Toufikul Islam",
+        "Abdullah Tamim"
+      ],
+      "problem": "A single model may miss part of the variety in histopathology images. The paper combines features from several models.",
+      "dataset": [
+        {
+          "name": "LC25000",
+          "size": "25,000 images",
+          "source": "Kaggle"
+        }
+      ],
+      "contributionSummary": "Combines features of EfficientNetV2 and ResNet50 models to classify lung and colon tissue images.",
+      "methodology": null,
+      "keyResults": null,
+      "tldr": "A feature fusion approach for classifying lung and colon tissue images.",
+      "resultsVisualization": null,
+      "deployment": null,
+      "challenges": [
+        "Capturing diverse and discriminative histopathological features.",
+        "Handling complex tissue variations and overlapping patterns.",
+        "Effectively fusing multiple deep feature representations."
+      ],
+      "insights": null
+    },
+    {
+      "slug": "ocr-qpain",
+      "title": "Intelligent Recognition of Bangla Handwritten Digits",
+      "venue": "2025 International Conference on Quantum Photonics, Artificial Intelligence, and Networking (QPAIN)",
+      "publisher": "IEEE",
+      "type": "Conference",
+      "year": 2025,
+      "domain": "Optical Character Recognition (OCR)",
+      "id": 2,
+      "doiUrl": "10.1109/QPAIN66474.2025.11172196",
+      "paperUrl": "https://ieeexplore.ieee.org/abstract/document/11172196",
+      "proofUrl": null,
+      "eventPhotos": null,
+      "certificateUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1779054419/Screenshot_2026-05-18_034511_jjc1pi.png",
+      "authors": [
+        "Md. Mahmuduzzaman Ikbal",
+        "D. M. Asadujjaman",
+        "Md. Mahfujur Rahman",
+        "Abdullah Tamim",
+        "Md. Mahfujur Rahman",
+        "Md. Solaiman Shakil",
+        "Md. Zahid Hasan",
+        "Sabina Yasmin"
+      ],
+      "problem": "Accurate recognition of Bangla handwritten numerals remains challenging due to script complexity, writing variations, and limited robust OCR models.",
+      "dataset": [
+        {
+          "name": "NumtaDB: Bengali Handwritten Digits",
+          "size": "85K",
+          "source": "Kaggle"
+        }
+      ],
+      "contributionSummary": "This work enhances Bangla handwritten numeral recognition by combining multiple CNN models into an ensemble, achieving superior classification performance on the NumtaDB dataset.",
+      "methodology": null,
+      "keyResults": [
+        "Ensemble Accuracy: 99.97%",
+        "Best Individual Accuracy (InceptionV3): 99.86%"
+      ],
+      "tldr": "A comparative study of CNN architectures shows that ensemble learning significantly boosts Bangla handwritten numeral recognition performance.",
+      "resultsVisualization": null,
+      "deployment": "NO",
+      "challenges": [
+        "Visually similar digit classes increase the likelihood of misclassification",
+        "Structural complexity of Bangla handwritten numerals makes feature extraction difficult",
+        "Variations in image quality, brightness, and contrast across samples",
+        "Inconsistent handwriting styles, stroke thickness, and character sizes"
+      ],
+      "insights": [
+        "Ensemble learning effectively leveraged the strengths of multiple CNN architectures.",
+        "Most classification errors occurred between visually similar numeral classes (৫ and ৬)."
+      ]
+    },
+    {
+      "slug": "braintumor-qpain",
+      "title": "Transfer Learning Based Multiclass Brain Tumor Classification Using MRI Data",
+      "venue": "2025 International Conference on Quantum Photonics, Artificial Intelligence, and Networking (QPAIN)",
+      "publisher": "IEEE",
+      "type": "Conference",
+      "year": 2025,
+      "domain": "Medical Imaging",
+      "id": 1,
+      "doiUrl": "10.1109/QPAIN66474.2025.11172074",
+      "paperUrl": "https://ieeexplore.ieee.org/document/11172074",
+      "proofUrl": null,
+      "eventPhotos": null,
+      "certificateUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1779054419/Screenshot_2026-05-18_034511_jjc1pi.png",
+      "authors": [
+        "Chinmoy Mitra",
+        "Md. Mahmuduzzaman Ikbal",
+        "Farjana Parvin",
+        "Md. Mahfujur Rahman",
+        "D. M. Asadujjaman"
+      ],
+      "problem": "Brain tumor diagnosis from MRI images is a complex and time-consuming process that relies heavily on manual interpretation, which can be prone to human error and inconsistency. There is a need for an automated, accurate, and efficient deep learning-based system to assist in early and reliable detection of brain tumors.\r\n",
+      "dataset": [
+        {
+          "name": "SARTAJ",
+          "size": "10K",
+          "source": "Kaggle"
+        },
+        {
+          "name": "Br35H",
+          "size": "5K",
+          "source": "Kaggle"
+        },
+        {
+          "name": "Figshare",
+          "size": "2K",
+          "source": "Kaggle"
+        }
+      ],
+      "contributionSummary": "Fine-tuned ResNet50 for multiclass brain tumor classification from MRI scans.",
+      "methodology": null,
+      "keyResults": [
+        "Accuracy: 99.31%",
+        "F1-Score: 99.35%"
+      ],
+      "tldr": "A fine-tuned ResNet50 that classifies brain tumor types in MRI scans.",
+      "resultsVisualization": null,
+      "deployment": "NO",
+      "challenges": [
+        "Variability in MRI scans across different datasets can affect model consistency and generalization.",
+        "Limited and imbalanced labeled data may lead to overfitting or biased predictions.",
+        "High computational cost of training deep CNN models like ResNet50 requires significant resources."
+      ],
+      "insights": null
+    }
+  ],
+  "skills": [
+    {
+      "category": "AI & Computer Vision",
+      "skills": [
+        {
+          "name": "Transfer Learning"
+        },
+        {
+          "name": "Computer Vision"
+        },
+        {
+          "name": "Deep Learning"
+        },
+        {
+          "name": "CNN"
+        }
+      ]
+    },
+    {
+      "category": "Data Science & ML Tools",
+      "skills": [
+        {
+          "name": "Pandas"
+        },
+        {
+          "name": "Scikit-learn"
+        },
+        {
+          "name": "Data Preprocessing"
+        },
+        {
+          "name": "NumPy"
+        }
+      ]
+    },
+    {
+      "category": "Model Development & Deployment",
+      "skills": [
+        {
+          "name": "TensorFlow Lite"
+        },
+        {
+          "name": "Flask"
+        },
+        {
+          "name": "TensorFlow"
+        },
+        {
+          "name": "Docker"
+        }
+      ]
+    },
+    {
+      "category": "Database & Cloud Technologies",
+      "skills": [
+        {
+          "name": "Hugging Face Hub"
+        },
+        {
+          "name": "Cloudinary"
+        },
+        {
+          "name": "MySQL"
+        },
+        {
+          "name": "PostgreSQL"
+        }
+      ]
+    },
+    {
+      "category": "Programming Languages",
+      "skills": [
+        {
+          "name": "Python"
+        },
+        {
+          "name": "JavaScript"
+        },
+        {
+          "name": "SQL"
+        },
+        {
+          "name": "C++"
+        }
+      ]
+    },
+    {
+      "category": "Research & Engineering Tools",
+      "skills": [
+        {
+          "name": "LaTeX"
+        },
+        {
+          "name": "Git & GitHub"
+        },
+        {
+          "name": "Jupyter Notebook"
+        },
+        {
+          "name": "Research Writing"
+        }
+      ]
+    }
+  ],
+  "blogs": [
+    {
+      "slug": "abc-of-research-journey",
+      "title": "My Research Journey: From Curiosity to Contribution",
+      "summary": "A personal story of how I moved from believing research was beyond my reach to publishing my first paper, learning from failure, and discovering a lifelong passion for meaningful AI research",
+      "author": "Mahfujur Rahman",
+      "category": "Research",
+      "tags": [
+        "Publications"
+      ],
+      "id": 1,
+      "publishedDate": "2026-05-01T18:53:56.522681"
+    }
+  ]
+}

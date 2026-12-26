@@ -249,3 +249,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Touch screens: buttons and button-like links are at least 44 px high. */
+@media (max-width: 767px) {
+  a.inline-flex,
+  button.inline-flex,
+  main input,
+  main [role="combobox"] {
+    min-height: 2.75rem;
+  }
+}

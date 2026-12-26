@@ -30,7 +30,7 @@ function getProjectEngineeringDescriptors(project: any): {
         {
           label: "System Focus",
           value: "5-Class Histopathology Classification",
-          detail: "Lung & Colon tissue pathology decision support",
+          detail: "Research prototype, not clinically validated",
         },
         {
           label: "Architecture",
@@ -48,7 +48,7 @@ function getProjectEngineeringDescriptors(project: any): {
         {
           label: "System Scope",
           value: "Multi-Class Fish Disease Classification",
-          detail: "Aquaculture pathology & disease epidemiology",
+          detail: "Seven classes, from fish photos",
         },
         {
           label: "Architecture",
@@ -71,7 +71,7 @@ function getProjectEngineeringDescriptors(project: any): {
       },
       {
         label: "Architecture",
-        value: typeof fallbackArch === "string" ? fallbackArch : "End-to-End System",
+        value: typeof fallbackArch === "string" ? fallbackArch : "Web application",
       },
     ],
   };
@@ -162,7 +162,6 @@ export default function ProjectCard({ project, featured = false, orientation = "
         {project.imageUrl && (
           <Link
             to={`/projects/${project.slug}`}
-            state={{ project }}
             className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.5/1] overflow-hidden bg-[#0E121A] border-b border-border/80 block group/img"
           >
             <img
@@ -178,7 +177,7 @@ export default function ProjectCard({ project, featured = false, orientation = "
             {/* Architecture Category Badge */}
             <div className="absolute top-4 left-4 z-10">
               <div className="inline-flex items-center px-2.5 py-1 rounded-[4px] text-xs font-mono bg-[#0B0E14]/90 border border-border text-foreground/80 font-medium select-none">
-                <span>Featured System</span>
+                <span>Featured project</span>
               </div>
             </div>
 
@@ -196,7 +195,6 @@ export default function ProjectCard({ project, featured = false, orientation = "
             <div>
               <Link
                 to={`/projects/${project.slug}`}
-                state={{ project }}
                 className="block mb-3 group/title"
               >
                 <h3 className="text-2xl sm:text-3xl font-bold font-display text-foreground group-hover/title:text-primary transition-colors leading-tight">
@@ -239,7 +237,6 @@ export default function ProjectCard({ project, featured = false, orientation = "
 
               <Link
                 to={`/projects/${project.slug}`}
-                state={{ project }}
                 className="inline-flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-sm font-medium text-muted-foreground hover:text-foreground transition-colors shrink-0 group/btn select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm py-1"
               >
                 <span>View Details</span>
@@ -309,7 +306,6 @@ export default function ProjectCard({ project, featured = false, orientation = "
       {project.imageUrl && (
         <Link
           to={`/projects/${project.slug}`}
-          state={{ project }}
           className={
             isHorizontal
               ? "lg:col-span-5 relative w-full aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden bg-[#0E121A] border-b lg:border-b-0 lg:border-r border-border/80 block group/img min-h-[240px]"
@@ -346,7 +342,6 @@ export default function ProjectCard({ project, featured = false, orientation = "
           {/* Title */}
           <Link
             to={`/projects/${project.slug}`}
-            state={{ project }}
             className="block mb-2 group/title"
           >
             <h3 className="text-lg sm:text-xl font-bold font-display text-foreground group-hover/title:text-primary transition-colors leading-snug line-clamp-2">
@@ -469,7 +464,6 @@ export default function ProjectCard({ project, featured = false, orientation = "
 
             <Link
               to={`/projects/${project.slug}`}
-              state={{ project }}
               className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors ml-auto group/btn select-none py-1 focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm"
             >
               <span>View Details</span>
