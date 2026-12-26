@@ -3,7 +3,6 @@ import { Menu, X, FileText } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useProfile } from "../hooks/useProfile";
 import { motion } from "motion/react";
-import { handleResumeDownload } from "../../utils/download";
 import { useQueryClient } from "@tanstack/react-query";
 import { listPublications } from "../../services/publicationsApi";
 
@@ -121,7 +120,7 @@ export default function Navbar() {
           {/* Typographically clean brand / name */}
           <Link
             to="/"
-            className="flex items-center gap-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm py-1"
+            className="flex items-center gap-2 group cursor-pointer focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm py-1 min-h-11 whitespace-nowrap"
             onClick={(e) => {
               if (location.pathname === "/") {
                 e.preventDefault();
@@ -136,7 +135,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center h-full gap-7" aria-label="Main Navigation">
+          <nav className="hidden lg:flex items-center h-full gap-7" aria-label="Main Navigation">
             {navLinks.map((link) => {
               const active = isLinkActive(link.href);
               const linkClasses = `text-sm transition-colors duration-150 relative h-16 flex items-center cursor-pointer font-medium focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm ${
@@ -184,21 +183,20 @@ export default function Navbar() {
             })}
 
             {/* Restrained Resume Button */}
-            <button
-              onClick={async (e) => {
-                e.preventDefault();
-                await handleResumeDownload(profile?.resumeUrl);
-              }}
+            {profile?.resumeUrl && (<a
+              href={profile.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 h-8 px-3.5 bg-secondary text-foreground border border-border text-xs font-medium rounded-md hover:bg-secondary/80 hover:border-border-active transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
             >
               <FileText className="size-3.5 text-muted-foreground" />
-              <span>Resume</span>
-            </button>
+              <span>CV</span>
+            </a>)}
           </nav>
 
           {/* Mobile menu trigger */}
           <button
-            className="md:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground rounded-md hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
+            className="lg:hidden p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground rounded-md hover:bg-secondary transition-colors focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
             aria-label={isMenuOpen ? "Close menu" : "Open menu"}
             aria-expanded={isMenuOpen}
@@ -209,7 +207,7 @@ export default function Navbar() {
 
         {/* Mobile Navigation Dropdown */}
         {isMenuOpen && (
-          <div className="md:hidden py-4 border-t border-[#222C3D] bg-[#111620] px-2 mb-2 rounded-b-md">
+          <div className="lg:hidden py-4 border-t border-[#222C3D] bg-[#111620] px-2 mb-2 rounded-b-md">
             <div className="flex flex-col gap-1">
               {navLinks.map((link) => {
                 const active = isLinkActive(link.href);
@@ -243,17 +241,16 @@ export default function Navbar() {
                 );
               })}
 
-              <button
-                onClick={async (e) => {
-                  e.preventDefault();
-                  setIsMenuOpen(false);
-                  await handleResumeDownload(profile?.resumeUrl);
-                }}
+              {profile?.resumeUrl && (<a
+                href={profile.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMenuOpen(false)}
                 className="mt-2 flex items-center justify-center gap-2 min-h-[44px] px-4 bg-primary text-white font-medium rounded-md text-sm cursor-pointer hover:bg-primary-hover transition-colors focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
               >
                 <FileText className="size-4" />
-                <span>Download Resume</span>
-              </button>
+                <span>Open CV</span>
+              </a>)}
             </div>
           </div>
         )}

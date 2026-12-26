@@ -205,7 +205,7 @@ class AchievementCreate(BaseModel):
 class ContactMessageCreate(BaseModel):
     name: str
     email: EmailStr
-    subject: Optional[str] 
+    subject: Optional[str] = None
     message: str
 
 

@@ -16,16 +16,15 @@ export function useProjects(limit = 20, offset = 0) {
   };
 }
 
-export function useProjectDetail(slug?: string, initialProject?: any) {
+export function useProjectDetail(slug?: string) {
   const queryClient = useQueryClient();
 
   const detailQuery = useQuery({
     queryKey: ["project", slug],
     queryFn: () => getProjectBySlug(slug as string),
     enabled: !!slug,
-    initialData: () => {
-      if (initialProject) return initialProject;
-      // Search any cached projects lists (e.g. homepage limit=6 or full list)
+    // A list entry lacks most details, so it is shown only until the full project arrives.
+    placeholderData: () => {
       const queries = queryClient.getQueriesData<any[]>({ queryKey: ["projects"] });
       for (const [, list] of queries) {
         if (Array.isArray(list)) {

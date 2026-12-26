@@ -7,41 +7,29 @@ import {
 } from "../../services/publicationsApi";
 
 export function usePublications(limit = 10, offset = 0) {
-  const queryClient = useQueryClient();
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["publications", limit, offset],
     queryFn: () => listPublications(limit, offset),
-    initialData: () => {
-      // Only reuse cached list if it satisfies the requested limit
-      const queries = queryClient.getQueriesData<any[]>({ queryKey: ["publications"] });
-      for (const [, list] of queries) {
-        if (Array.isArray(list) && list.length >= limit) {
-          return list;
-        }
-      }
-      return undefined;
-    },
     staleTime: 5 * 60 * 1000,
   });
 
   return {
     data: data ?? [],
-    loading: isLoading && (!data || data.length === 0),
+    loading: isLoading,
     error: error instanceof Error ? error.message : null,
     refresh: refetch,
   };
 }
 
-export function usePublicationDetail(slug?: string, initialPublication?: any) {
+export function usePublicationDetail(slug?: string) {
   const queryClient = useQueryClient();
 
   const detailQuery = useQuery({
     queryKey: ["publication", slug],
     queryFn: () => getPublicationBySlug(slug as string),
     enabled: !!slug,
-    initialData: () => {
-      if (initialPublication) return initialPublication;
-      // Search any cached publications lists (e.g. homepage limit=3 or all limit=200)
+    // A list entry lacks most details, so it is shown only until the full paper arrives.
+    placeholderData: () => {
       const queries = queryClient.getQueriesData<any[]>({ queryKey: ["publications"] });
       for (const [, list] of queries) {
         if (Array.isArray(list)) {

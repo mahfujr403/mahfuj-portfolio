@@ -3,12 +3,9 @@ import { useState, useEffect } from "react";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
-import { Textarea } from "../components/ui/textarea";
-import { Input } from "../components/ui/input";
-import { ArrowLeft, Clock, Calendar, User, MessageCircle, Send, BookOpen } from "lucide-react";
-import { CommentFormData } from "../../types/blog";
-import { fetchBlogBySlug, fetchCommentsByBlogId, postComment as apiPostComment } from "../../services/blogApi";
-import { toast } from "sonner";
+import { ArrowLeft, Clock, Calendar, User, MessageCircle, BookOpen } from "lucide-react";
+import { fetchBlogBySlug, fetchCommentsByBlogId } from "../../services/blogApi";
+import { usePageMeta } from "../hooks/usePageMeta";
 import DOMPurify from "dompurify";
 
 export default function BlogDetailPage() {
@@ -16,27 +13,26 @@ export default function BlogDetailPage() {
   const [blog, setBlog] = useState<any | null>(null);
   const [comments, setComments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [commentForm, setCommentForm] = useState<CommentFormData>({
-    author: "",
-    authorEmail: "",
-    content: "",
-  });
+  const [attempt, setAttempt] = useState(0);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let mounted = true;
     const load = async () => {
       setLoading(true);
+      setFailed(false);
       try {
         if (!slug) return;
         const b = await fetchBlogBySlug(slug);
         if (mounted) setBlog(b);
-        if (b) {
-          const comm = await fetchCommentsByBlogId(b.id as any);
-          if (mounted) setComments(comm ?? []);
+        // The article does not depend on the comments.
+        const comm = await fetchCommentsByBlogId(b?.id as any).catch(() => []);
+        if (mounted) setComments(comm ?? []);
+      } catch (error) {
+        if (mounted) {
+          setBlog(null);
+          setFailed(!String(error).includes("404"));
         }
-      } catch {
-        toast.error("Failed to load article or discussion comments");
       } finally {
         if (mounted) setLoading(false);
       }
@@ -45,7 +41,7 @@ export default function BlogDetailPage() {
     return () => {
       mounted = false;
     };
-  }, [slug]);
+  }, [slug, attempt]);
 
   useEffect(() => {
     try {
@@ -55,33 +51,11 @@ export default function BlogDetailPage() {
     }
   }, [slug]);
 
-  useEffect(() => {
-    if (blog?.title) {
-      document.title = `${blog.title} — Articles | Md. Mahfujur Rahman`;
-    } else {
-      document.title = "Technical Writing — Md. Mahfujur Rahman";
-    }
-  }, [blog?.title]);
-
-  const handleSubmitComment = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!blog?.id || !commentForm.author.trim() || !commentForm.content.trim()) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const created = await apiPostComment(blog.id as any, commentForm as any);
-      setComments((c) => [...c, created]);
-      setCommentForm({ author: "", authorEmail: "", content: "" });
-      toast.success("Comment posted successfully!");
-    } catch {
-      toast.error("Failed to post comment");
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  usePageMeta(
+    blog?.title ? `${blog.title} | Md. Mahfujur Rahman` : "Article | Md. Mahfujur Rahman",
+    blog?.summary,
+    { hidden: !blog && !loading && !failed },
+  );
 
   if (loading) {
     return (
@@ -94,12 +68,24 @@ export default function BlogDetailPage() {
     );
   }
 
+  if (failed) {
+    return (
+      <div className="min-h-screen pt-24 pb-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center bg-card border border-border rounded-[10px]">
+          <h1 className="text-2xl font-bold font-display text-foreground mb-3">The article did not load</h1>
+          <p className="text-sm text-muted-foreground mb-6">The server may still be starting. Please try again in a minute.</p>
+          <Button type="button" onClick={() => setAttempt((n) => n + 1)}>Try again</Button>
+        </div>
+      </div>
+    );
+  }
+
   if (!blog) {
     return (
       <div className="min-h-screen pt-24 pb-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center bg-card border border-border rounded-[10px]">
           <h1 className="text-2xl font-bold font-display text-foreground mb-3">Article Not Found</h1>
-          <p className="text-sm text-muted-foreground mb-6">The requested publication or technical article does not exist.</p>
+          <p className="text-sm text-muted-foreground mb-6">This article does not exist.</p>
           <Link to="/#articles" className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-lg text-sm">
             ← Return to Articles
           </Link>
@@ -200,84 +186,17 @@ export default function BlogDetailPage() {
           </div>
         </article>
 
-        {/* Discussion Card */}
-        <Card className="bg-card border-border shadow-xs">
+        {/* Older comments only. Visitors cannot post until the owner can approve comments first. */}
+        {comments.length > 0 && <Card className="bg-card border-border shadow-xs">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
               <MessageCircle size={18} className="text-primary" />
-              <span>Discussion & Review ({comments.length})</span>
+              <span>Comments ({comments.length})</span>
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmitComment} className="mb-8 p-4 rounded-xl bg-secondary/30 border border-border">
-              <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="author" className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
-                      Name <span className="text-primary">*</span>
-                    </label>
-                    <Input
-                      id="author"
-                      type="text"
-                      placeholder="Your name"
-                      value={commentForm.author}
-                      onChange={(e) => setCommentForm({ ...commentForm, author: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
-                      Email (optional)
-                    </label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your.email@example.com"
-                      value={commentForm.authorEmail}
-                      onChange={(e) => setCommentForm({ ...commentForm, authorEmail: e.target.value })}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="content" className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
-                    Comment <span className="text-primary">*</span>
-                  </label>
-                  <Textarea
-                    id="content"
-                    placeholder="Share your thoughts or technical perspectives..."
-                    rows={4}
-                    value={commentForm.content}
-                    onChange={(e) => setCommentForm({ ...commentForm, content: e.target.value })}
-                    required
-                  />
-                </div>
-                <Button
-                  type="submit"
-                  disabled={submitting}
-                  className="bg-primary text-primary-foreground font-semibold rounded-lg hover:bg-primary/90 transition-all text-xs"
-                >
-                  {submitting ? (
-                    <span className="flex items-center gap-2">
-                      <span className="size-3.5 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
-                      <span>Posting...</span>
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1.5">
-                      <Send size={13} />
-                      <span>Post Comment</span>
-                    </span>
-                  )}
-                </Button>
-              </div>
-            </form>
-
             <div className="space-y-4">
-              {comments.length === 0 ? (
-                <div className="text-center py-10 rounded-lg border border-border bg-secondary/20">
-                  <MessageCircle size={32} className="mx-auto mb-2 text-muted-foreground opacity-50" />
-                  <p className="text-xs font-mono text-muted-foreground">No commentary submitted yet.</p>
-                </div>
-              ) : (
+              {
                 comments.map((comment) => (
                   <div key={comment.id} className="border-l-2 border-primary/50 pl-4 py-2 bg-secondary/20 rounded-r-lg">
                     <div className="flex items-start justify-between mb-1">
@@ -304,10 +223,10 @@ export default function BlogDetailPage() {
                     )}
                   </div>
                 ))
-              )}
+              }
             </div>
           </CardContent>
-        </Card>
+        </Card>}
       </div>
     </div>
   );

@@ -1,6 +1,5 @@
 import { Github, Linkedin, Mail, Phone, Download, ArrowRight, GraduationCap } from "lucide-react";
 import { useProfile } from "../hooks/useProfile";
-import { handleResumeDownload } from "../../utils/download";
 
 export default function Hero({ profile: propProfile }: { profile?: any }) {
   const socialIcons = {
@@ -65,16 +64,15 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
               </a>
 
               <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center sm:gap-4 w-full sm:w-auto">
-                <button
-                  onClick={async (e) => {
-                    e.preventDefault();
-                    await handleResumeDownload(profile?.resumeUrl);
-                  }}
+                {profile.resumeUrl && (<a
+                  href={profile.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 bg-secondary text-foreground border border-border text-sm font-medium rounded-md hover:bg-secondary/80 hover:border-border-active active:scale-[0.99] transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] w-full sm:w-auto"
                 >
                   <Download size={15} className="text-muted-foreground" />
-                  <span>Download CV</span>
-                </button>
+                  <span>Open CV</span>
+                </a>)}
 
                 <a
                   href="#contact"
@@ -96,7 +94,7 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
                     href={social.url}
                     target={social.platform !== "Email" && social.platform !== "Phone" ? "_blank" : undefined}
                     rel={social.platform !== "Email" && social.platform !== "Phone" ? "noopener noreferrer" : undefined}
-                    className="size-9 sm:size-10 flex items-center justify-center rounded-md border border-border bg-[#111620] text-muted-foreground hover:text-foreground hover:border-border-active hover:bg-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
+                    className="size-11 sm:size-10 flex items-center justify-center rounded-md border border-border bg-[#111620] text-muted-foreground hover:text-foreground hover:border-border-active hover:bg-secondary transition-colors duration-150 focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
                     aria-label={social.platform}
                   >
                     <Icon size={16} />

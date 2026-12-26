@@ -3,7 +3,7 @@ import { fetchSkills } from "../../services/skillsApi";
 import { getSkillMeta } from "./skillIcons";
 import { getCategoryMeta } from "./categoryIcons";
 
-export default function Skills({ skills: propSkills }: { skills?: Array<{ category: string; skills: Array<{ name: string; level: number }> }> }) {
+export default function Skills({ skills: propSkills }: { skills?: Array<{ category: string; skills: Array<{ name: string }> }> }) {
   const { data: hookSkills = [], isLoading } = useQuery({
     queryKey: ["skills"],
     queryFn: fetchSkills,
@@ -82,7 +82,7 @@ export default function Skills({ skills: propSkills }: { skills?: Array<{ catego
                         {skillCategory.category}
                       </h3>
                       <span className="text-xs font-mono text-muted-foreground mt-0.5 block">
-                        {skillCategory.skills.length} technologies
+                        {skillCategory.skills.length} skills
                       </span>
                     </div>
                   </div>
