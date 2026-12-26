@@ -83,20 +83,11 @@ export function normalizePublication(publication: any, fallback: any = {}) {
     paperUrl: source.paperUrl ?? source.paper_url ?? fallbackSource.paperUrl ?? fallbackSource.paper_url ?? null,
     proofUrl: source.proofUrl ?? source.proof_url ?? fallbackSource.proofUrl ?? fallbackSource.proof_url ?? null,
     eventPhotos: toArray(source.eventPhotos ?? source.event_photos ?? fallbackSource.eventPhotos ?? fallbackSource.event_photos).filter(Boolean),
-    authors: (() => {
-      const raw = toArray(source.authors ?? fallbackSource.authors).filter(Boolean);
-      const seen = new Set<string>();
-      const deduped: string[] = [];
-      for (const item of raw) {
-        const str = String(item).trim();
-        const key = str.toLowerCase().replace(/[\s.]+/g, " ");
-        if (key && !seen.has(key)) {
-          seen.add(key);
-          deduped.push(str);
-        }
-      }
-      return deduped;
-    })(),
+    // Two co-authors share the name "Md. Mahfujur Rahman" on some papers, so
+    // equal names must not be merged.
+    authors: toArray(source.authors ?? fallbackSource.authors)
+      .map((author) => String(author ?? "").trim())
+      .filter(Boolean),
     tldr: String(source.tldr ?? fallbackSource.tldr ?? "").trim(),
     problem: String(source.problem ?? fallbackSource.problem ?? "").trim(),
     datasets,

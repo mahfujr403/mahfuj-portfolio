@@ -71,7 +71,7 @@ export default function Footer() {
               {profile.name || "Md. Mahfujur Rahman"}
             </h3>
             <p className="text-muted-foreground text-sm max-w-md leading-relaxed">
-              {profile.tagline || "Machine Learning Engineer & Researcher specializing in Deep Learning, Computer Vision, and Production ML Systems."}
+              {profile.tagline || "Machine Learning Engineer"}
             </p>
             {(profile.email || profile.phone) && (
               <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-muted-foreground pt-1">

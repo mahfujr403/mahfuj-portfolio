@@ -34,7 +34,7 @@ export default function Publications({ publications: propPublications }: { publi
 
           {/* Factual Context - Unmodified Existing Description */}
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-            Scientific contributions in deep learning, medical imaging oncology, and computer vision published in indexed international venues.
+            10 peer-reviewed conference papers: 7 IEEE and 3 Springer. First author on two.
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export default function Publications({ publications: propPublications }: { publi
             }}
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary text-foreground border border-border text-xs sm:text-sm font-medium rounded-md hover:bg-secondary/80 hover:border-border-active transition-colors select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
           >
-            <span>Browse Complete Index (9 Publications)</span>
+            <span>See all publications</span>
             <ArrowRight size={14} />
           </Link>
         </div>

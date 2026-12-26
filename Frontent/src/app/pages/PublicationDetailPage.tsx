@@ -130,7 +130,7 @@ export default function PublicationDetailPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 {publication.venue && (
                   <div className="p-3.5 rounded-lg bg-secondary/40 border border-border">
-                    <p className="text-xs font-mono uppercase text-muted-foreground mb-1">Indexed Venue</p>
+                    <p className="text-xs font-mono uppercase text-muted-foreground mb-1">Venue</p>
                     <p className="text-sm font-semibold text-foreground flex items-center gap-2">
                       <BookOpen size={15} className="text-primary shrink-0" />
                       <span>{publication.venue}</span>
@@ -431,7 +431,7 @@ export default function PublicationDetailPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
                       <Rocket className="text-emerald-400 size-5" />
-                      <span>Deployment & Clinical Translation</span>
+                      <span>Related application</span>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -500,7 +500,7 @@ export default function PublicationDetailPage() {
                 {hasKeyResults && (
                   <Card className="bg-card border-border shadow-xs">
                     <CardHeader>
-                      <CardTitle className="text-foreground font-display text-base">Key Experimental Results</CardTitle>
+                      <CardTitle className="text-foreground font-display text-base">Results reported in the paper</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-2.5">

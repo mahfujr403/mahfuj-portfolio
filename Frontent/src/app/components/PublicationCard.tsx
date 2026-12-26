@@ -21,13 +21,12 @@ function getBibtexString(data: any): string {
   const authorList = Array.isArray(data.authors) && data.authors.length > 0
     ? data.authors.join(" and ")
     : "Rahman, Md. Mahfujur and others";
-  const citeKey = `rahman${data.year || "2024"}${data.slug ? data.slug.split("-")[0] : "research"}`;
+  const citeKey = `rahman${data.year || ""}${data.slug ? data.slug.split("-")[0] : "research"}`;
   
-  return `@article{${citeKey},
+  return `@inproceedings{${citeKey},
   title = {${data.title || "Research Publication"}},
   author = {${authorList}},
-  journal = {${data.venue || data.publisher || "Peer-Reviewed Publication"}},
-  year = {${data.year || "2024"}}${data.doiUrl ? `,\n  doi = {${data.doiUrl.replace("https://doi.org/", "")}}` : ""}${data.paperUrl ? `,\n  url = {${data.paperUrl}}` : ""}
+  booktitle = {${data.venue || data.publisher || "Conference proceedings"}}${data.year ? `,\n  year = {${data.year}}` : ""}${data.doiUrl ? `,\n  doi = {${data.doiUrl.replace("https://doi.org/", "")}}` : ""}${data.paperUrl ? `,\n  url = {${data.paperUrl}}` : ""}
 }`;
 }
 
@@ -35,7 +34,7 @@ function getApaString(data: any): string {
   const authorList = Array.isArray(data.authors) && data.authors.length > 0
     ? data.authors.join(", ")
     : "Rahman, M. M., et al.";
-  return `${authorList} (${data.year || "2024"}). ${data.title}. ${data.venue || data.publisher || "Peer-Reviewed Publication"}.${data.doiUrl ? ` ${data.doiUrl}` : ""}`;
+  return `${authorList} (${data.year || "n.d."}). ${data.title}. ${data.venue || data.publisher || "Conference proceedings"}.${data.doiUrl ? ` ${data.doiUrl}` : ""}`;
 }
 
 export default function PublicationCard({ publication, compact = false }: PublicationCardProps) {
