@@ -265,6 +265,13 @@ uvicorn app.main:app --reload --port 8000
 
 Tables are created automatically on first boot. Swagger UI is available at `http://localhost:8000/docs`.
 
+Run the backend tests (no PostgreSQL needed):
+
+```bash
+cd Backend
+python -m unittest discover -t . -s tests
+```
+
 ### 2. Frontend
 
 ```bash
@@ -353,6 +360,7 @@ The Brotli-precompressed assets produced by the build (`.br` files) are served d
 
 - **Admin gate** — every mutating route depends on `require_admin()`: missing server token → `503` (fail-closed, never silently permissive); wrong/missing client token → `401`. Comparison uses `secrets.compare_digest` to resist timing attacks.
 - **Rate limiting** — public write endpoints (comments, replies, contact) are throttled per client IP via slowapi.
+- **Visitor privacy** — a commenter's email is stored for the owner and never returned by a public route. Error answers hold no internal details.
 - **CORS** — explicit origin allowlist from `ALLOWED_ORIGINS`; credentials disabled.
 - **XSS hygiene** — blog HTML is sanitized with `DOMPurify` before rendering; email fields validated with `EmailStr`.
 - **Secrets** — no secrets in the repo (`.env` gitignored at both root and app level; only `.env.example` is committed).
