@@ -90,7 +90,7 @@ The site is styled as a "Deep Space" AI theme — a dark (`#050814`) glassmorphi
 | Category | Technology |
 |---|---|
 | Framework | React 18.3.1 + TypeScript |
-| Build tool | Vite 6 (pinned to 6.3.5 via pnpm override) + `@vitejs/plugin-react` |
+| Build tool | Vite 6 (pinned to 6.4.6 via pnpm override) + `@vitejs/plugin-react` |
 | Styling | Tailwind CSS 4.1 (via `@tailwindcss/vite`), custom CSS-variable theme |
 | UI components | shadcn/ui (46 components) on Radix UI primitives, lucide-react icons |
 | Routing | react-router 7 (`createBrowserRouter`, lazy routes) |
