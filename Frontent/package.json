@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "dev": "vite"
+    "dev": "vite",
+    "test": "node --test",
+    "update-content": "node scripts/update-content.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "1.1.6",

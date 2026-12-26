@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://md-mahfujur-rahman.vercel.app/sitemap.xml

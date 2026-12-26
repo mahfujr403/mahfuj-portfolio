@@ -1,17 +1,17 @@
-import { useParams, Link, useLocation } from "react-router";
+import { useParams, Link } from "react-router";
 import { useEffect } from "react";
 import { useProjectDetail } from "../hooks/useProjects";
+import { usePageMeta } from "../hooks/usePageMeta";
+import projectRoles from "../../data/project-roles.json";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { Github, ExternalLink, ArrowLeft, Database, Cpu, Rocket, Zap, AlertCircle, Lightbulb, Code, Copy } from "lucide-react";
+import { Github, ExternalLink, ArrowLeft, Database, Cpu, Rocket, Zap, AlertCircle, UserRound, Lightbulb, Code, Copy } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { toast } from "sonner";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
-  const location = useLocation();
-  const routeProject = (location.state as any)?.project;
-  const { project, loading, error } = useProjectDetail(slug, routeProject);
+  const { project, loading, error } = useProjectDetail(slug);
 
   useEffect(() => {
     try {
@@ -21,13 +21,11 @@ export default function ProjectDetailPage() {
     }
   }, [slug]);
 
-  useEffect(() => {
-    if (project?.title) {
-      document.title = `${project.title} — Projects | Md. Mahfujur Rahman`;
-    } else {
-      document.title = "Project Details — Md. Mahfujur Rahman";
-    }
-  }, [project?.title]);
+  usePageMeta(
+    project?.title ? `${project.title} | Md. Mahfujur Rahman` : "Project | Md. Mahfujur Rahman",
+    project?.summary,
+    { hidden: !project && !loading },
+  );
 
   if (loading && !project) {
     return (
@@ -62,6 +60,7 @@ export default function ProjectDetailPage() {
     );
   }
 
+  const role = (projectRoles as Record<string, string>)[project.slug];
   const techStack: string[] = Array.isArray(project.techStack) ? project.techStack.filter(Boolean) : [];
   const metrics: any[] = Array.isArray(project.metrics) ? project.metrics.filter(Boolean) : [];
   const optimizations: string[] = Array.isArray(project.optimization) ? project.optimization.filter(Boolean) : [];
@@ -197,6 +196,20 @@ export default function ProjectDetailPage() {
                   <p className="text-muted-foreground leading-relaxed text-sm sm:text-base text-left">
                     {project.problemStatement}
                   </p>
+                </CardContent>
+              </Card>
+            )}
+
+            {role && (
+              <Card className="bg-card border-border shadow-xs">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
+                    <UserRound className="text-primary size-5" />
+                    <span>My role</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground leading-relaxed text-sm sm:text-base text-left">{role}</p>
                 </CardContent>
               </Card>
             )}

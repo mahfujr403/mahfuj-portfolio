@@ -78,7 +78,7 @@ export default function Footer() {
                 {profile.email && (
                   <a
                     href={`mailto:${profile.email}`}
-                    className="flex items-center gap-1.5 hover:text-primary transition-colors"
+                    className="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
                   >
                     <Mail size={13} className="text-primary" />
                     {profile.email}
@@ -88,7 +88,7 @@ export default function Footer() {
                 {profile.phone && (
                   <a
                     href={`tel:${profile.phone}`}
-                    className="flex items-center gap-1.5 hover:text-primary transition-colors"
+                    className="inline-flex items-center gap-1.5 hover:text-primary transition-colors"
                   >
                     <Phone size={13} className="text-primary" />
                     {profile.phone}
@@ -104,21 +104,21 @@ export default function Footer() {
               <h4 className="text-xs font-mono uppercase tracking-wider text-foreground font-semibold">
                 Navigation
               </h4>
-              <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
+              <ul className="grid grid-cols-2 gap-x-6 gap-y-0 md:gap-y-2.5">
                 {otherLinks.map((link) => (
                   <li key={link.label}>
                     {link.href.startsWith("/#") || link.href === "/" ? (
                       <a
                         href={link.href}
                         onClick={(e) => handleNavClick(e, link.href)}
-                        className="text-muted-foreground hover:text-foreground text-sm transition-colors inline-block cursor-pointer"
+                        className="text-muted-foreground hover:text-foreground text-sm transition-colors inline-flex items-center cursor-pointer"
                       >
                         {link.label}
                       </a>
                     ) : (
                       <Link
                         to={link.href}
-                        className="text-muted-foreground hover:text-foreground text-sm transition-colors inline-block"
+                        className="text-muted-foreground hover:text-foreground text-sm transition-colors inline-flex items-center"
                       >
                         {link.label}
                       </Link>
@@ -143,7 +143,7 @@ export default function Footer() {
                     href={social.url}
                     target={social.platform !== "Email" && social.platform !== "Phone" ? "_blank" : undefined}
                     rel={social.platform !== "Email" && social.platform !== "Phone" ? "noopener noreferrer" : undefined}
-                    className="p-2.5 bg-[#111620] border border-border rounded-md text-muted-foreground hover:text-foreground hover:border-border-active hover:bg-[#18202E] transition-colors focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
+                    className="inline-flex items-center justify-center size-11 md:size-10 bg-[#111620] border border-border rounded-md text-muted-foreground hover:text-foreground hover:border-border-active hover:bg-[#18202E] transition-colors focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
                     aria-label={social.platform}
                   >
                     <Icon size={16} />
@@ -152,7 +152,7 @@ export default function Footer() {
               })}
             </div>
             <p className="text-xs text-muted-foreground pt-1 leading-relaxed">
-              Open to research collaborations, AI consulting, and technical advisory roles.
+              Open to Machine Learning Engineer roles and research collaborations.
             </p>
           </div>
         </div>

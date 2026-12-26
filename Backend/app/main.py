@@ -130,7 +130,7 @@ def get_homepage(response: Response, db: Session = Depends(get_db)):
         .all()
     )
     skills_data = [
-        {"category": c.name, "skills": [{"name": s.name, "level": s.level} for s in c.skills]}
+        {"category": c.name, "skills": [{"name": s.name} for s in c.skills]}
         for c in cats
     ]
 
@@ -393,7 +393,7 @@ def get_skills(response: Response, db: Session = Depends(get_db)):
     )
     result = []
     for c in cats:
-        result.append({"category": c.name, "skills": [{"name": s.name, "level": s.level} for s in c.skills]})
+        result.append({"category": c.name, "skills": [{"name": s.name} for s in c.skills]})
     return {"data": result}
 
 
@@ -448,6 +448,7 @@ def submit_contact(
         msg = models.ContactMessage(
             name=payload.name,
             email=payload.email,
+            subject=payload.subject,
             message=payload.message,
         )
 
@@ -465,8 +466,3 @@ def submit_contact(
         # Only the kind of error: its text can hold the visitor's message.
         logger.error("Contact message not saved: %s", type(e).__name__)
         raise HTTPException(status_code=500, detail="The message could not be saved. Please try again later.")
-
-
-@app.post("/api/v1/predict")
-def predict_placeholder():
-    return {"error": "Predict endpoint placeholder - implement model serving separately"}

@@ -39,15 +39,16 @@ The site is styled as a "Deep Space" AI theme — a dark (`#050814`) glassmorphi
 ## ✨ Highlights
 
 ### Frontend
-- **Instant 0ms Route Transitions** — Hovering over any project or publication card triggers TanStack Query prefetching in the background; navigation passes existing item data via React Router `location.state` for instant rendering with zero layout shift or false "Not Found" flashes.
-- **Progressive Shimmer Skeletons** — Every page and section (Homepage, All Publications, Project Detail, Publication Detail) mounts with tailored shimmer skeletons instead of blocking spinners or blank screens.
+- **Fast route changes** — Hovering over a project or publication card loads its full record early. A list entry is shown only until the full record arrives.
+- **Saved content** — The texts of the profile, projects, publications, skills and article list are built into the site (`src/data/content.json`), so a visitor sees them at once while the free server wakes up. The site then asks the server and shows newer texts.
+- **Skeletons** — shown only for records that are not saved in the site.
 - **Instant Hero & LCP Paint** — Preloaded hero profile image (`<link rel="preload">`), pre-filled typewriter headline to eliminate layout shifts, and zero opacity delays on initial render.
 - **Route-level code splitting** — every page is a lazily-loaded chunk (`React.lazy` + `Suspense`), so visitors only download what they navigate to.
 - **Smart data layer** — TanStack Query v5 with a 5-minute `staleTime` (matching the backend's `Cache-Control`), automatic de-duplication, and shared hooks (`useProfile`, `useProjects`, `usePublications`) so sections never fetch the same resource twice. A promise-level dedupe at the service boundary guarantees a single profile request even before the cache warms up.
 - **Lightweight payloads** — list endpoints return slim schemas (heavy JSONB detail fields are excluded until the detail page needs them); a dedicated `/publications/{slug}/neighbors` endpoint replaced the old "fetch 200 rows to render prev/next" pattern.
 - **Production build tuning** — Brotli pre-compression (`.br` assets Vercel can serve directly), manual `vendor` chunking, `es2020` target, CSS code-splitting, and a bundle visualizer (`dist/stats.html`).
 - **Rich UI kit** — 46 prebuilt shadcn/ui components (Radix primitives), Motion (Framer Motion successor) animations, lucide icons, sonner toasts, Recharts, Embla carousels, canvas-confetti, and `DOMPurify`-sanitized blog HTML.
-- **Interactive contact form** with success confetti, plus blog comments & threaded replies.
+- **Contact form** with success confetti. Blog comments are read-only on the site until the owner can approve them first.
 
 ### Backend & Infrastructure
 - **Render Keep-Alive Automation** — GitHub Actions cron workflow (`.github/workflows/keep_alive.yml`) pings the `/health` endpoint every 14 minutes, keeping the Render free-tier instance warm and eliminating 50-second cold starts.
@@ -157,7 +158,7 @@ mahfuj-portfolio/
 │       ├── services/               # apiClient + per-domain API modules
 │       ├── styles/                 # Tailwind 4 entry, theme tokens, fonts
 │       ├── types/                  # Blog/Comment TypeScript types
-│       └── utils/                  # download helpers (resume/CV download-and-open)
+│       └── data/                   # content.json (saved texts), project-roles.json
 │
 └── .gitignore
 ```
@@ -172,7 +173,7 @@ mahfuj-portfolio/
 | `/projects/:slug` | `ProjectDetailPage` | Full project case study: problem, dataset, model, architecture, metrics, deployment, challenges, learnings |
 | `/publications` | `AllPublicationsPage` | Searchable/filterable list of all publications |
 | `/publications/:slug` | `PublicationDetailPage` | Paper deep-dive: methodology, experiments, results, DOI/paper links, prev/next navigation |
-| `/blog/:slug` | `BlogDetailPage` | Sanitized blog content + comments and threaded replies |
+| `/blog/:slug` | `BlogDetailPage` | Sanitized blog content + older comments |
 | `*` | `NotFoundPage` | 404 |
 
 ---
@@ -211,7 +212,6 @@ Base URL: `https://mahfuj-portfolio.onrender.com` · Swagger UI: [`/docs`](https
 | `POST` | `/api/v1/achievements` | 🔒 Admin | — | Create achievement |
 | `POST` | `/api/v1/contact` | — | 5/min | Submit contact message |
 | `GET` | `/api/v1/contact/comments` | — | — | Public guestbook-style comments |
-| `POST` | `/api/v1/predict` | — | — | Placeholder for future model serving |
 
 🔒 = requires the `X-Admin-Token` request header.
 
@@ -369,11 +369,11 @@ The Brotli-precompressed assets produced by the build (`.br` files) are served d
 
 ## ⚡ Performance Notes
 
-- **Instant 0ms Route Transitions** — Hovering over project and publication links immediately prefetches detail queries into TanStack Query. In-memory data passing via React Router `location.state` renders target pages instantaneously without layout shift or false "Not Found" flashes.
+- **Early loading** — Hovering over project and publication links loads the detail record into TanStack Query.
 - **Zero Backend Cold Starts** — A lightweight GitHub Actions cron workflow pings `/health` every 14 minutes, preventing Render's 15-minute idle spin-down.
 - **Vercel Edge Reverse Proxy** — `/api/*` requests pass through Vercel's edge network directly to Render, eliminating browser CORS preflight overhead and accelerating initial response time.
 - **Hero & LCP Paint Optimization** — Profile image preload tag in `index.html`, zero render-blocking opacity delays, and pre-filled typewriter headline ensure instant Largest Contentful Paint.
-- **Progressive Shimmer Skeletons** — Every section and detail view mounts with responsive skeleton placeholders, avoiding blank screens or jarring shifts.
+- **Saved content** — `npm run update-content` writes the current texts of the server into `src/data/content.json` and lists every page in `public/sitemap.xml`. **Run it after changing texts in the database, then build and publish.** An address can be given to use another server: `npm run update-content -- http://127.0.0.1:8000`.
 - **Edge-to-DB caching alignment** — React Query `staleTime` (5 min) mirrors backend `Cache-Control: max-age=300`, so CDN, browser, and client caches expire together.
 - **Request de-duplication** at three levels: React Query key dedupe, shared `useProfile`/`useProjects`/`usePublications` hooks, and a promise-level guard in `profileApi.ts`.
 - **Payload slimming** — list responses strip heavy JSONB fields; `/stats` returns counts only; `/publications/{slug}/neighbors` replaces 200-row fetches with a slug+title pair.
@@ -388,11 +388,9 @@ The Brotli-precompressed assets produced by the build (`.br` files) are served d
 Honest findings from a full code review — good first contributions:
 
 - 📁 The frontend folder is named **`Frontent`** (typo for "Frontend"). Renaming requires updating the Vercel root-directory setting in the same change.
-- 💬 `blogApi.ts` carries a stale comment claiming the app uses local mock data — it actually calls the live API (the referenced `src/data/blogs.ts` doesn't exist). The comment can be deleted.
-- 📮 `ContactMessageCreate` accepts a `subject` field, but `POST /api/v1/contact` never persists it (only `name`, `email`, `message` are saved).
+- 🧑 The "My role" text of each project is in `src/data/project-roles.json`. A new project needs a line there; `npm test` checks it.
 - 📝 The `APIRequestLog` model exists but no middleware writes to it yet.
-- 🤖 `POST /api/v1/predict` is an intentional placeholder for future ML model serving.
-- 🧪 No automated tests, linting, or CI yet (`package.json` only defines `dev` and `build`).
+- 🧪 Tests: `npm test` in `Frontent/` checks the saved content, sitemap and search data. The server tests are in `Backend/tests/`. No linting or CI yet.
 - 📜 No `LICENSE` file — consider adding one (e.g. MIT) if you want to make the code reusable.
 - ⚛️ `react`/`react-dom` are declared as optional `peerDependencies` (a Figma Make artifact); npm/pnpm auto-install them, but moving them to `dependencies` would be more conventional for an app.
 

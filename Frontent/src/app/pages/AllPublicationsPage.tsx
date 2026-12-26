@@ -5,6 +5,7 @@ import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Search, Filter, ArrowLeft, BookOpen } from "lucide-react";
 import { usePublications } from "../hooks/usePublications";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 export default function AllPublicationsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -12,8 +13,12 @@ export default function AllPublicationsPage() {
   const [sortBy, setSortBy] = useState("year-desc");
   const { data: publications, loading } = usePublications(200, 0);
 
+  usePageMeta(
+    "Publications | Md. Mahfujur Rahman",
+    "10 peer-reviewed conference papers on computer vision, medical imaging, Bangla digits and forecasting, with authors and DOI links.",
+  );
+
   useEffect(() => {
-    document.title = "Publications Index — Md. Mahfujur Rahman";
     try {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       document.documentElement.scrollTop = 0;

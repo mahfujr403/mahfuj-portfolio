@@ -161,7 +161,6 @@ export default function PublicationCard({ publication, compact = false }: Public
         {/* Primary Title */}
         <Link
           to={`/publications/${data.slug}`}
-          state={{ publication: data }}
           className="block group/title mb-2.5"
         >
           <h3 className="text-lg sm:text-xl font-bold font-display text-foreground group-hover/title:text-primary transition-colors leading-snug">
@@ -252,7 +251,6 @@ export default function PublicationCard({ publication, compact = false }: Public
 
             <Link
               to={`/publications/${data.slug}`}
-              state={{ publication: data }}
               onMouseEnter={prefetchPublication}
               className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors group/link py-1 select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm"
             >
@@ -298,7 +296,7 @@ export default function PublicationCard({ publication, compact = false }: Public
           </div>
 
           {/* Title */}
-          <Link to={`/publications/${data.slug}`} state={{ publication: data }}>
+          <Link to={`/publications/${data.slug}`}>
             <h3 className="text-base sm:text-lg font-bold font-display text-foreground group-hover:text-primary mb-2 transition-colors line-clamp-2 leading-snug">
               {data.title}
             </h3>
@@ -360,7 +358,6 @@ export default function PublicationCard({ publication, compact = false }: Public
 
           <Link
             to={`/publications/${data.slug}`}
-            state={{ publication: data }}
             onMouseEnter={prefetchPublication}
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors ml-auto group/link py-1 select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-sm"
           >

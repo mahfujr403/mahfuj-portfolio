@@ -81,6 +81,32 @@ class ErrorTextTests(ApiCase):
             self.assertEqual(db.query(models.ContactMessage).count(), 2)
 
 
+class ContactFormTests(ApiCase):
+    def saved_subject(self, body):
+        self.assertEqual(call("POST", "/api/v1/contact", body).status, 200)
+        with SessionLocal() as db:
+            return db.query(models.ContactMessage).filter_by(message=body["message"]).one().subject
+
+    def test_subject_is_saved(self):
+        self.assertEqual(self.saved_subject(CONTACT), "Hello")
+
+    def test_message_without_a_subject_is_accepted(self):
+        body = {key: value for key, value in CONTACT.items() if key != "subject"}
+        self.assertIsNone(self.saved_subject(body))
+
+
+class SkillTests(ApiCase):
+    def test_skills_have_no_invented_percentage(self):
+        with SessionLocal() as db:
+            category = models.SkillCategory(name="Languages")
+            category.skills = [models.Skill(name="Python", level=95)]
+            db.add(category)
+            db.commit()
+        expected = [{"category": "Languages", "skills": [{"name": "Python"}]}]
+        self.assertEqual(call("GET", "/api/v1/skills").data["data"], expected)
+        self.assertEqual(call("GET", "/api/v1/homepage").data["skills"], expected)
+
+
 class ContentTypeTests(ApiCase):
     """Another website can send a form without naming a type, and no browser check stops it."""
 
@@ -109,6 +135,9 @@ class ListSizeTests(ApiCase):
 class ServerTests(ApiCase):
     def test_app_starts_and_is_healthy(self):
         self.assertEqual(call("GET", "/health").data, {"status": "ok"})
+
+    def test_there_is_no_pretend_prediction_address(self):
+        self.assertEqual(call("POST", "/api/v1/predict", {}).status, 404)
 
     def test_answers_tell_caches_that_compression_differs(self):
         self.assertIn("Accept-Encoding", call("GET", "/api/v1/stats").headers["vary"])
