@@ -190,7 +190,7 @@ export default function Navbar() {
               className="inline-flex items-center gap-1.5 h-8 px-3.5 bg-secondary text-foreground border border-border text-xs font-medium rounded-md hover:bg-secondary/80 hover:border-border-active transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
             >
               <FileText className="size-3.5 text-muted-foreground" />
-              <span>CV</span>
+              <span>Resume</span>
             </a>)}
           </nav>
 
@@ -249,7 +249,7 @@ export default function Navbar() {
                 className="mt-2 flex items-center justify-center gap-2 min-h-[44px] px-4 bg-primary text-white font-medium rounded-md text-sm cursor-pointer hover:bg-primary-hover transition-colors focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
               >
                 <FileText className="size-4" />
-                <span>Open CV</span>
+                <span>Open Resume</span>
               </a>)}
             </div>
           </div>

@@ -1,6 +1,6 @@
 // Checks the texts and files that are saved into the website. Run: npm test
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url));
@@ -55,4 +55,12 @@ test("the OncoVision entry matches the app", async () => {
   // An own picture must exist, or visitors see an empty frame.
   assert.match(project.imageUrl, /^\/images\//);
   assert.ok((await read(`public${project.imageUrl}`)).length > 0);
+});
+
+test("the site says Resume, not CV", async () => {
+  const folder = new URL("../src/", import.meta.url);
+  for (const file of await readdir(folder, { recursive: true })) {
+    if (/\.(tsx?|json)$/.test(file)) assert.doesNotMatch(String(await read(`src/${file}`)), /\bCV\b/, file);
+  }
+  assert.doesNotMatch(html, /\bCV\b/);
 });
