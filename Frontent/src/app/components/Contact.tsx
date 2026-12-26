@@ -101,7 +101,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
 
               {/* Factual Context */}
               <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md">
-                {profile.contactCTA || "Have a research idea, engineering collaboration, or consultation inquiry? Reach out below."}
+                {profile.contactCTA || "Email me, or send a message here."}
               </p>
             </div>
 
@@ -215,7 +215,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                     <Input
                       id="contact-name"
                       type="text"
-                      placeholder="e.g., Md. Mahfujur Rahman"
+                      placeholder="Your name"
                       value={contactForm.name}
                       onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
                       required
@@ -228,7 +228,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                     <Input
                       id="contact-email"
                       type="email"
-                      placeholder="e.g., mahfujr403@gmail.com"
+                      placeholder="you@company.com"
                       value={contactForm.email}
                       onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
                       required
@@ -243,7 +243,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                   <Input
                     id="contact-subject"
                     type="text"
-                    placeholder="e.g., ML Engineering & Research Collaboration"
+                    placeholder="e.g., ML Engineer role"
                     value={contactForm.subject}
                     onChange={(e) => setContactForm({ ...contactForm, subject: e.target.value })}
                     required

@@ -50,6 +50,8 @@ async def log_request_timing(request: Request, call_next):
         path,
         response.status_code,
         elapsed_ms,
+    )
+
     if "Vary" not in response.headers:
         response.headers["Vary"] = "Accept-Encoding"
     elif "Accept-Encoding" not in response.headers["Vary"]:
@@ -87,6 +89,11 @@ _DETAIL_CACHE = "public, max-age=600, s-maxage=600, stale-while-revalidate=120"
 
 
 
+# Without a fixed order, editing a row can move it in the list. The previous and
+# next links use the same order.
+_PUBLICATION_ORDER = (models.Publication.year.desc(), models.Publication.id.desc())
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
@@ -110,10 +117,10 @@ def get_homepage(response: Response, db: Session = Depends(get_db)):
     publication_count = db.query(models.Publication).count()
 
     # Projects (homepage shows 6)
-    projects = db.query(models.Project).limit(6).all()
+    projects = db.query(models.Project).order_by(models.Project.id.asc()).limit(6).all()
 
     # Publications (homepage shows 3)
-    publications = db.query(models.Publication).limit(3).all()
+    publications = db.query(models.Publication).order_by(*_PUBLICATION_ORDER).limit(3).all()
 
     # Skills (eager-load to avoid N+1)
     cats = (
@@ -123,7 +130,7 @@ def get_homepage(response: Response, db: Session = Depends(get_db)):
         .all()
     )
     skills_data = [
-        {"category": c.name, "skills": [{"name": s.name, "level": s.level} for s in c.skills]}
+        {"category": c.name, "skills": [{"name": s.name} for s in c.skills]}
         for c in cats
     ]
 
@@ -188,7 +195,7 @@ def upsert_profile(data: schemas.ProfileOut, db: Session = Depends(get_db), _=De
 def list_projects(
     response: Response,
     limit: int = Query(10, ge=1, le=1000),
-    offset: int = 0,
+    offset: int = Query(0, ge=0),
     techStack: Optional[str] = None,
     db: Session = Depends(get_db),
 ):
@@ -196,7 +203,7 @@ def list_projects(
     q = db.query(models.Project)
     if techStack:
         q = q.filter(models.Project.tech_stack.any(techStack))
-    projects = q.offset(offset).limit(limit).all()
+    projects = q.order_by(models.Project.id.asc()).offset(offset).limit(limit).all()
     return projects
 
 
@@ -241,9 +248,9 @@ def delete_project(slug: str, db: Session = Depends(get_db), _=Depends(require_a
 
 
 @app.get("/api/v1/publications", response_model=List[schemas.PublicationListItem])
-def list_publications(response: Response, limit: int = Query(10, ge=1, le=1000), offset: int = 0, db: Session = Depends(get_db)):
+def list_publications(response: Response, limit: int = Query(10, ge=1, le=1000), offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = _LIST_CACHE
-    pubs = db.query(models.Publication).offset(offset).limit(limit).all()
+    pubs = db.query(models.Publication).order_by(*_PUBLICATION_ORDER).offset(offset).limit(limit).all()
     return pubs
 
 
@@ -275,7 +282,7 @@ def get_publication_neighbors(slug: str, response: Response, db: Session = Depen
     response.headers["Cache-Control"] = _LIST_CACHE
     rows = (
         db.query(models.Publication.id, models.Publication.slug, models.Publication.title)
-        .order_by(models.Publication.year.desc(), models.Publication.id.desc())
+        .order_by(*_PUBLICATION_ORDER)
         .all()
     )
     idx = next((i for i, r in enumerate(rows) if r.slug == slug), None)
@@ -312,7 +319,7 @@ def delete_publication(slug: str, db: Session = Depends(get_db), _=Depends(requi
 
 
 @app.get("/api/v1/blogs", response_model=List[schemas.BlogOut])
-def list_blogs(response: Response, limit: int = Query(10, ge=1, le=50), offset: int = 0, db: Session = Depends(get_db)):
+def list_blogs(response: Response, limit: int = Query(10, ge=1, le=50), offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = _LIST_CACHE
     blogs = db.query(models.Blog).offset(offset).limit(limit).all()
     return blogs
@@ -351,7 +358,7 @@ def post_comment(request: Request, blog_id: int, payload: schemas.CommentCreate,
 
 
 @app.get("/api/v1/blogs/{blog_id}/comments", response_model=List[schemas.CommentOut])
-def get_comments(blog_id: int, limit: int = 50, offset: int = 0, db: Session = Depends(get_db)):
+def get_comments(blog_id: int, limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
     blog = db.query(models.Blog).filter_by(id=blog_id).first()
     if not blog:
         raise HTTPException(status_code=404, detail="Blog not found")
@@ -366,7 +373,7 @@ def post_reply(request: Request, blog_id: int, comment_id: int, payload: schemas
     parent = db.query(models.BlogComment).filter_by(id=comment_id, blog_id=blog_id).first()
     if not parent:
         raise HTTPException(status_code=404, detail="Parent comment not found")
-    reply = models.BlogComment(blog_id=blog_id, parent_id=comment_id, **payload.dict())
+    reply = models.BlogComment(blog_id=blog_id, parent_id=comment_id, **payload.dict(exclude={"parent_id"}))
     db.add(reply)
     db.commit()
     db.refresh(reply)
@@ -386,7 +393,7 @@ def get_skills(response: Response, db: Session = Depends(get_db)):
     )
     result = []
     for c in cats:
-        result.append({"category": c.name, "skills": [{"name": s.name, "level": s.level} for s in c.skills]})
+        result.append({"category": c.name, "skills": [{"name": s.name} for s in c.skills]})
     return {"data": result}
 
 
@@ -409,7 +416,7 @@ def create_skill(payload: schemas.SkillCreate, db: Session = Depends(get_db), _=
 
 
 @app.get("/api/v1/achievements")
-def list_achievements(response: Response, limit: int = Query(20, le=100), offset: int = 0, db: Session = Depends(get_db)):
+def list_achievements(response: Response, limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = _LIST_CACHE
     items = db.query(models.Achievement).offset(offset).limit(limit).all()
     return items
@@ -425,7 +432,7 @@ def create_achievement(payload: schemas.AchievementCreate, db: Session = Depends
 
 
 @app.get("/api/v1/contact/comments")
-def get_contact_comments(limit: int = 10, offset: int = 0, db: Session = Depends(get_db)):
+def get_contact_comments(limit: int = Query(10, ge=1, le=100), offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
     items = db.query(models.ContactComment).offset(offset).limit(limit).all()
     return items
 
@@ -441,6 +448,7 @@ def submit_contact(
         msg = models.ContactMessage(
             name=payload.name,
             email=payload.email,
+            subject=payload.subject,
             message=payload.message,
         )
 
@@ -455,9 +463,6 @@ def submit_contact(
 
     except Exception as e:
         db.rollback()
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/v1/predict")
-def predict_placeholder():
-    return {"error": "Predict endpoint placeholder - implement model serving separately"}
+        # Only the kind of error: its text can hold the visitor's message.
+        logger.error("Contact message not saved: %s", type(e).__name__)
+        raise HTTPException(status_code=500, detail="The message could not be saved. Please try again later.")

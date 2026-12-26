@@ -5,6 +5,7 @@ import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
 import { Search, Filter, ArrowLeft, BookOpen } from "lucide-react";
 import { usePublications } from "../hooks/usePublications";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 export default function AllPublicationsPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -12,8 +13,12 @@ export default function AllPublicationsPage() {
   const [sortBy, setSortBy] = useState("year-desc");
   const { data: publications, loading } = usePublications(200, 0);
 
+  usePageMeta(
+    "Publications | Md. Mahfujur Rahman",
+    "10 peer-reviewed conference papers on computer vision, medical imaging, Bangla digits and forecasting, with authors and DOI links.",
+  );
+
   useEffect(() => {
-    document.title = "Publications Index — Md. Mahfujur Rahman";
     try {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       document.documentElement.scrollTop = 0;
@@ -24,7 +29,7 @@ export default function AllPublicationsPage() {
   }, []);
 
   const domains = useMemo(() => {
-    const uniqueDomains = Array.from(new Set(publications.map((p) => p.domain)));
+    const uniqueDomains = Array.from(new Set(publications.map((p) => p.domain).filter(Boolean)));
     return ["all", ...uniqueDomains];
   }, [publications]);
 
@@ -35,9 +40,7 @@ export default function AllPublicationsPage() {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
         (pub) =>
-          pub.title.toLowerCase().includes(query) ||
-          pub.venue.toLowerCase().includes(query) ||
-          pub.contributionSummary.toLowerCase().includes(query)
+          [pub.title, pub.venue, pub.contributionSummary].some((text) => text?.toLowerCase().includes(query))
       );
     }
 
@@ -48,9 +51,9 @@ export default function AllPublicationsPage() {
     filtered = [...filtered].sort((a, b) => {
       switch (sortBy) {
         case "year-desc":
-          return b.year - a.year;
+          return (b.year ?? 0) - (a.year ?? 0);
         case "year-asc":
-          return a.year - b.year;
+          return (a.year ?? 0) - (b.year ?? 0);
         case "title":
           return a.title.localeCompare(b.title);
         default:
@@ -83,7 +86,7 @@ export default function AllPublicationsPage() {
             Complete Publications Index
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
-            Full bibliography of scientific papers in deep learning, medical imaging oncology, and computer vision published in peer-reviewed journals and international conference proceedings.
+            Peer-reviewed conference papers, with authors in the published order.
           </p>
         </div>
 

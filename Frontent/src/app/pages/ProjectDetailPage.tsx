@@ -1,17 +1,17 @@
-import { useParams, Link, useLocation } from "react-router";
+import { useParams, Link } from "react-router";
 import { useEffect } from "react";
 import { useProjectDetail } from "../hooks/useProjects";
+import { usePageMeta } from "../hooks/usePageMeta";
+import projectRoles from "../../data/project-roles.json";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { Github, ExternalLink, ArrowLeft, Database, Cpu, Rocket, Zap, AlertCircle, Lightbulb, Code, Laptop, Server, Activity, Copy, Layers } from "lucide-react";
+import { Github, ExternalLink, ArrowLeft, Database, Cpu, Rocket, Zap, AlertCircle, UserRound, Lightbulb, Code, Copy } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { toast } from "sonner";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
-  const location = useLocation();
-  const routeProject = (location.state as any)?.project;
-  const { project, loading, error } = useProjectDetail(slug, routeProject);
+  const { project, loading, error } = useProjectDetail(slug);
 
   useEffect(() => {
     try {
@@ -21,13 +21,11 @@ export default function ProjectDetailPage() {
     }
   }, [slug]);
 
-  useEffect(() => {
-    if (project?.title) {
-      document.title = `${project.title} — Projects | Md. Mahfujur Rahman`;
-    } else {
-      document.title = "Project Details — Md. Mahfujur Rahman";
-    }
-  }, [project?.title]);
+  usePageMeta(
+    project?.title ? `${project.title} | Md. Mahfujur Rahman` : "Project | Md. Mahfujur Rahman",
+    project?.summary,
+    { hidden: !project && !loading },
+  );
 
   if (loading && !project) {
     return (
@@ -62,6 +60,7 @@ export default function ProjectDetailPage() {
     );
   }
 
+  const role = (projectRoles as Record<string, string>)[project.slug];
   const techStack: string[] = Array.isArray(project.techStack) ? project.techStack.filter(Boolean) : [];
   const metrics: any[] = Array.isArray(project.metrics) ? project.metrics.filter(Boolean) : [];
   const optimizations: string[] = Array.isArray(project.optimization) ? project.optimization.filter(Boolean) : [];
@@ -129,7 +128,7 @@ export default function ProjectDetailPage() {
             <div className="flex-1 min-w-0">
               <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-xs font-mono text-primary mb-3">
                 <Cpu size={12} />
-                <span>Production Architecture</span>
+                <span>Project</span>
               </div>
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold font-display text-foreground tracking-tight mb-3">
                 {project.title}
@@ -162,7 +161,7 @@ export default function ProjectDetailPage() {
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 text-sm font-semibold transition-all"
                   >
                     <ExternalLink size={16} />
-                    <span>Live Deployment</span>
+                    <span>Live demo</span>
                   </a>
                 )}
               </div>
@@ -190,7 +189,7 @@ export default function ProjectDetailPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
                     <AlertCircle className="text-amber-400 size-5" />
-                    <span>Problem Statement & Clinical Objective</span>
+                    <span>Problem</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -201,13 +200,27 @@ export default function ProjectDetailPage() {
               </Card>
             )}
 
+            {role && (
+              <Card className="bg-card border-border shadow-xs">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
+                    <UserRound className="text-primary size-5" />
+                    <span>My role</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-muted-foreground leading-relaxed text-sm sm:text-base text-left">{role}</p>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Dataset Details */}
             {hasDataset && (
               <Card className="bg-card border-border shadow-xs">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
                     <Database className="text-primary size-5" />
-                    <span>Dataset & Preprocessing Pipeline</span>
+                    <span>Dataset and preprocessing</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -237,7 +250,7 @@ export default function ProjectDetailPage() {
                   {datasetPreprocessing.length > 0 && (
                     <div>
                       <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-                        Preprocessing Transformers:
+                        Preprocessing steps:
                       </p>
                       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-muted-foreground">
                         {datasetPreprocessing.map((step: string, idx: number) => (
@@ -260,7 +273,7 @@ export default function ProjectDetailPage() {
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
                       <Cpu className="text-indigo-400 size-5" />
-                      <span>Model & System Architecture</span>
+                      <span>Model and system</span>
                     </CardTitle>
                     {hasModelFramework && (
                       <Badge variant="default" className="text-xs">
@@ -276,7 +289,7 @@ export default function ProjectDetailPage() {
                       <div className="flex items-center gap-2">
                         <Cpu className="text-primary size-4 shrink-0" />
                         <span className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground">
-                          Model Architecture & Neural Backbone
+                          Model architecture
                         </span>
                       </div>
                       <p className="text-sm sm:text-base font-semibold text-foreground font-display leading-snug break-words">
@@ -291,84 +304,12 @@ export default function ProjectDetailPage() {
                     </p>
                   )}
 
-                  {/* Pipeline Flow Stages */}
-                  <div>
-                    <div className="flex items-center gap-2 mb-3">
-                      <Layers size={15} className="text-primary" />
-                      <span className="text-xs font-mono text-foreground font-semibold uppercase tracking-wider">
-                        Interactive Pipeline Architecture Flow
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                      {[
-                        {
-                          step: "01",
-                          title: "Client Ingestion",
-                          tech: "React · TypeScript",
-                          desc: "Ingests input data, applies client-side validation, and streams payload chunks.",
-                          icon: Laptop,
-                          iconColor: "text-primary",
-                        },
-                        {
-                          step: "02",
-                          title: "API Gateway",
-                          tech: "FastAPI · Docker",
-                          desc: "Handles asynchronous request routing, rate limiting, and prepares model input tensors.",
-                          icon: Server,
-                          iconColor: "text-emerald-400",
-                        },
-                        {
-                          step: "03",
-                          title: "Inference Engine",
-                          tech: project.model?.framework || "TensorFlow · PyTorch",
-                          desc: "Executes deep learning inference across neural backbones with tensor acceleration.",
-                          icon: Cpu,
-                          iconColor: "text-indigo-400",
-                        },
-                        {
-                          step: "04",
-                          title: "Diagnostic Output",
-                          tech: "JSON Stream · Heatmaps",
-                          desc: "Emits class confidence probabilities, saliency attention maps, and clinical triage.",
-                          icon: Activity,
-                          iconColor: "text-amber-400",
-                        },
-                      ].map((stage, idx) => {
-                        const StageIcon = stage.icon;
-                        return (
-                          <div
-                            key={stage.step}
-                            className="relative rounded-xl p-4 border border-border bg-secondary/30 flex flex-col justify-between transition-all duration-150 hover:border-primary/40 shadow-xs"
-                          >
-                            <div>
-                              <div className="flex items-center justify-between mb-2">
-                                <span className="text-[11px] font-mono text-muted-foreground font-bold">{stage.step}</span>
-                                <StageIcon size={16} className={stage.iconColor} />
-                              </div>
-                              <h4 className="text-sm font-bold text-foreground font-display mb-1">{stage.title}</h4>
-                              <p className="text-[11px] font-mono text-primary mb-2 truncate">{stage.tech}</p>
-                              <p className="text-xs text-muted-foreground leading-relaxed">{stage.desc}</p>
-                            </div>
-                            {idx < 3 && (
-                              <div className="hidden lg:block absolute -right-2 top-1/2 -translate-y-1/2 z-20 pointer-events-none">
-                                <span className="size-4 rounded-full bg-background border border-border flex items-center justify-center text-[9px] text-muted-foreground font-mono">
-                                  →
-                                </span>
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Raw Architecture Terminal Specification */}
+                  {/* Architecture text, as stored for this project */}
                   {project.systemArchitecture && (
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
-                          Architecture Specification
+                          How it works
                         </span>
                         <button
                           type="button"
@@ -445,7 +386,7 @@ export default function ProjectDetailPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-foreground font-display text-lg">
                     <Code className="text-primary size-5" />
-                    <span>REST API Endpoint Contracts</span>
+                    <span>API endpoints</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -503,7 +444,7 @@ export default function ProjectDetailPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-foreground font-display text-base">
                       <Rocket className="text-emerald-400 size-4" />
-                      <span>Deployment & DevOps</span>
+                      <span>Deployment</span>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -548,7 +489,7 @@ export default function ProjectDetailPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-foreground font-display text-base">
                     <AlertCircle className="text-amber-400 size-4" />
-                    <span>Engineering Challenges Solved</span>
+                    <span>What was hard</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -569,7 +510,7 @@ export default function ProjectDetailPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-foreground font-display text-base">
                     <Lightbulb className="text-primary size-4" />
-                    <span>Key Research Learnings</span>
+                    <span>What I learned</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent>

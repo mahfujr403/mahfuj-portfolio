@@ -1,11 +1,9 @@
 import { Link } from "react-router";
 import { Home, AlertTriangle } from "lucide-react";
-import { useEffect } from "react";
+import { usePageMeta } from "../hooks/usePageMeta";
 
 export default function NotFoundPage() {
-  useEffect(() => {
-    document.title = "404 Page Not Found — Md. Mahfujur Rahman";
-  }, []);
+  usePageMeta("Page not found | Md. Mahfujur Rahman", null, { hidden: true });
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="text-center max-w-md bg-card border border-border rounded-[10px] p-8 sm:p-10 shadow-2xl">

@@ -7,14 +7,17 @@ import { useLocation } from "react-router";
 import { useEffect, useRef } from "react";
 import Projects from "../components/Projects";
 import Publications from "../components/Publications";
+import { usePageMeta } from "../hooks/usePageMeta";
+
+// The same text as in index.html.
+const HOME_DESCRIPTION =
+  "Machine Learning Engineer in Bangladesh. Live computer vision projects built with Python, TensorFlow and FastAPI, and 10 peer-reviewed conference papers.";
 
 export default function HomePage() {
   const location = useLocation();
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    document.title = "Md. Mahfujur Rahman — AI Engineer & Researcher";
-  }, []);
+  usePageMeta("Md. Mahfujur Rahman | Machine Learning Engineer", HOME_DESCRIPTION);
 
   useEffect(() => {
     const stateTarget = (location.state as any)?.scrollTo as string | undefined;
