@@ -36,7 +36,7 @@ export default function About({
     },
     {
       icon: Trophy,
-      value: "99th of 219",
+      value: <>99<sup>th</sup> of 219</>,
       label: "ICPC Asia Dhaka Regional 2023",
       isNumeric: false,
     },
@@ -72,7 +72,7 @@ export default function About({
     },
     {
       title: "Problem solving",
-      desc: "99th of 219 teams at the ICPC Asia Dhaka Regional 2023.",
+      desc: <>99<sup>th</sup> of 219 teams at the ICPC Asia Dhaka Regional 2023.</>,
       tag: "C++ · Algorithms",
       icon: Terminal,
       accent: "from-[#c084fc]/20 to-[#00f2fe]/10",
@@ -143,7 +143,7 @@ export default function About({
                     <div className="text-base sm:text-lg font-bold font-display text-foreground tracking-tight leading-tight">
                       {item.value}
                     </div>
-                    <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80 truncate">
+                    <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80">
                       {item.label}
                     </div>
                   </div>
