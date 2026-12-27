@@ -8,6 +8,7 @@ from sqlalchemy import (
     Integer,
     Text,
     String,
+    Date,
     DateTime,
     ForeignKey,
     func,
@@ -161,6 +162,27 @@ class Skill(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
     category = relationship("SkillCategory", back_populates="skills")
+
+
+class Experience(Base):
+    """One job. Jobs at the same organization are shown together."""
+
+    __tablename__ = "experience"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    sort_order = Column(Integer, nullable=False, unique=True)  # 1 is shown first
+    kind = Column(Text, nullable=False)
+    organization = Column(Text, nullable=False)
+    organization_note = Column(Text)
+    location = Column(Text)
+    title = Column(Text, nullable=False)
+    place = Column(Text)
+    # The site shows only month and year.
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date)  # empty means present
+    note = Column(Text)
+    summary = Column(Text)
+    points = Column(JSONB)
 
 
 class Achievement(Base):

@@ -6,7 +6,6 @@ import { test } from "node:test";
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url));
 const content = JSON.parse(await read("src/data/content.json"));
 const roles = JSON.parse(await read("src/data/project-roles.json"));
-const experience = JSON.parse(await read("src/data/experience.json").catch(() => "[]"));
 const html = String(await read("index.html"));
 
 test("saved content has every section of the home page", () => {
@@ -74,16 +73,17 @@ test("the Resume button opens the PDF that is saved with the site", async () => 
 });
 
 test("experience starts with the research job, and the dates fit together", () => {
+  const experience = content.experience ?? [];
   assert.equal(experience[0]?.organization, "King's Lab, Varendra University");
   assert.deepEqual(experience[0].roles.map(({ title, start, end }) => [title, start, end]), [
     ["ML Research Engineer", "2024-12", "2026-05"],
   ]);
-  // One employer, newest role first. The first role ends the day before the second starts.
+  // One employer, newest role first. The first role ends in the month the second starts.
   assert.equal(experience.length, 2);
   assert.equal(experience[1].organization, "Achieve Exam Center");
   assert.deepEqual(experience[1].roles.map(({ title, start, end }) => [title, start, end]), [
-    ["Branch In-Charge", "2026-12-16", undefined],
-    ["Executive", "2024-09", "2026-12-15"],
+    ["Branch In-Charge", "2026-12", null],
+    ["Executive", "2024-09", "2026-12"],
   ]);
 });
 

@@ -1,33 +1,16 @@
 import { Briefcase, FlaskConical } from "lucide-react";
-import experience from "../../data/experience.json";
-
-interface Role {
-  title: string;
-  place?: string;
-  start: string;
-  end?: string;
-  note?: string;
-  summary?: string;
-  points?: string[];
-}
-
-interface Employer {
-  kind: string;
-  organization: string;
-  location?: string;
-  note?: string;
-  roles: Role[];
-}
+import { useQuery } from "@tanstack/react-query";
+import { fetchExperience, type Role } from "../../services/experienceApi";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "2024-12" and "2024-12-16" both become "Dec 2024". */
+/** "2024-12" becomes "Dec 2024". */
 const monthLabel = (date: string) => {
   const [year, month] = date.split("-");
   return `${MONTHS[Number(month) - 1]} ${year}`;
 };
 
-function Period({ start, end }: { start: string; end?: string }) {
+function Period({ start, end }: Pick<Role, "start" | "end">) {
   return (
     <span className="text-xs sm:text-sm font-mono text-muted-foreground whitespace-nowrap">
       <time dateTime={start}>{monthLabel(start)}</time>
@@ -41,7 +24,7 @@ function RoleText({ role }: { role: Role }) {
   return (
     <div className="mt-2 space-y-2 text-sm sm:text-base text-muted-foreground leading-relaxed">
       {role.summary && <p>{role.summary}</p>}
-      {role.points && (
+      {role.points.length > 0 && (
         <ul className="list-disc pl-5 space-y-2 marker:text-primary">
           {role.points.map((point) => (
             <li key={point}>{point}</li>
@@ -53,6 +36,9 @@ function RoleText({ role }: { role: Role }) {
 }
 
 export default function Experience() {
+  // Saved at build time, so this list is filled before the server answers.
+  const { data: experience = [] } = useQuery({ queryKey: ["experience"], queryFn: fetchExperience });
+
   return (
     <section id="experience" className="py-20 lg:py-28 border-b border-border-subtle relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -71,8 +57,8 @@ export default function Experience() {
         </div>
 
         <div className="border-t border-border-subtle divide-y divide-border/60">
-          {(experience as Employer[]).map((employer, index) => {
-            const isResearch = index === 0;
+          {experience.map((employer) => {
+            const isResearch = /research/i.test(employer.kind);
             const Icon = isResearch ? FlaskConical : Briefcase;
             const hasSeveralRoles = employer.roles.length > 1;
 
@@ -97,7 +83,7 @@ export default function Experience() {
                 {/* Several roles at one employer are joined by a line, newest first. */}
                 <ol className={`md:col-span-8 ${hasSeveralRoles ? "border-l border-border-active pl-5 space-y-6" : ""}`}>
                   {employer.roles.map((role) => (
-                    <li key={role.title} className="relative">
+                    <li key={`${role.title} ${role.start}`} className="relative">
                       {hasSeveralRoles && (
                         <span
                           className={`absolute -left-5 top-2 size-2 -translate-x-1/2 rounded-full ${role.end ? "bg-border-active" : "bg-primary"}`}

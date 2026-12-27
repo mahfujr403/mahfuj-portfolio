@@ -16,6 +16,7 @@ export function fillFromSavedContent(queryClient: QueryClient) {
   seed(["profile"], normalizeProfile(saved.profile));
   seed(["portfolio-stats"], saved.stats);
   seed(["skills"], saved.skills);
+  seed(["experience"], saved.experience);
   seed(["blogs"], saved.blogs);
   seed(["projects", 6, 0], saved.projects.slice(0, 6));
   seed(["publications", 3, 0], publications.slice(0, 3));

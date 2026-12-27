@@ -415,6 +415,30 @@ def create_skill(payload: schemas.SkillCreate, db: Session = Depends(get_db), _=
     return {"id": s.id, "name": s.name, "level": s.level}
 
 
+@app.get("/api/v1/experience")
+def get_experience(response: Response, db: Session = Depends(get_db)):
+    response.headers["Cache-Control"] = _LIST_CACHE
+    employers = {}
+    for job in db.query(models.Experience).order_by(models.Experience.sort_order.asc()):
+        employer = employers.setdefault(job.organization, {
+            "kind": job.kind,
+            "organization": job.organization,
+            "note": job.organization_note,
+            "location": job.location,
+            "roles": [],
+        })
+        employer["roles"].append({
+            "title": job.title,
+            "place": job.place,
+            "start": job.start_date.strftime("%Y-%m"),
+            "end": job.end_date.strftime("%Y-%m") if job.end_date else None,
+            "note": job.note,
+            "summary": job.summary,
+            "points": job.points or [],
+        })
+    return {"data": list(employers.values())}
+
+
 @app.get("/api/v1/achievements")
 def list_achievements(response: Response, limit: int = Query(20, ge=1, le=100), offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
     response.headers["Cache-Control"] = _LIST_CACHE

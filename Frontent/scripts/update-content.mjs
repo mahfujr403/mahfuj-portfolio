@@ -14,8 +14,8 @@ async function get(path) {
   return answer.json();
 }
 
-const [profile, stats, projectList, paperList, skills, blogs] = await Promise.all(
-  ["profile", "stats", "projects?limit=100", "publications?limit=100", "skills", "blogs?limit=50"].map(get),
+const [profile, stats, projectList, paperList, skills, experience, blogs] = await Promise.all(
+  ["profile", "stats", "projects?limit=100", "publications?limit=100", "skills", "experience", "blogs?limit=50"].map(get),
 );
 const projects = await Promise.all(projectList.map((item) => get(`projects/${item.slug}`)));
 const publications = await Promise.all(paperList.map((item) => get(`publications/${item.slug}`)));
@@ -26,6 +26,7 @@ const content = {
   projects,
   publications,
   skills: skills.data,
+  experience: experience.data,
   blogs: blogs.map(({ content: _text, ...summary }) => summary),
 };
 const pages = [
