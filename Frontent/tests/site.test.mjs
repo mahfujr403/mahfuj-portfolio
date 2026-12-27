@@ -180,6 +180,11 @@ test("paper cards show no accuracy without its context", async () => {
   }
 });
 
+test("the image split is given only where it is confirmed", () => {
+  const withSplit = content.publications.filter(({ experiments }) => /70% training/.test(experiments ?? "")).map(({ slug }) => slug);
+  assert.deepEqual(withSplit.sort(), ["braintumor-qpain", "colon-lung-cancer-iccit", "face-recognition", "ocr-qpain"]);
+});
+
 test("a certificate is shown with one paper only", () => {
   const certificates = content.publications.map((paper) => paper.certificateUrl).filter(Boolean);
   assert.equal(new Set(certificates).size, certificates.length);

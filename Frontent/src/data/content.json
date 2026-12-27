@@ -235,6 +235,9 @@
         "Ensemble learning significantly improves face recognition accuracy and robustness.",
         "Combining complementary CNN architectures yields better performance than individual models.",
         "Real-world face recognition requires models resilient to lighting, occlusion, and expression changes."
+      ],
+      "experiments": [
+        "Images split into 70% training, 15% testing and 15% validation."
       ]
     },
     {
@@ -521,7 +524,10 @@
         "Handling complex tissue variations and overlapping patterns.",
         "Effectively fusing multiple deep feature representations."
       ],
-      "insights": null
+      "insights": null,
+      "experiments": [
+        "Images split into 70% training, 15% testing and 15% validation."
+      ]
     },
     {
       "slug": "ocr-qpain",
@@ -573,7 +579,10 @@
         "Ensemble learning effectively leveraged the strengths of multiple CNN architectures.",
         "Most classification errors occurred between visually similar numeral classes (৫ and ৬)."
       ],
-      "certificateUrl": null
+      "certificateUrl": null,
+      "experiments": [
+        "Images split into 70% training, 15% testing and 15% validation."
+      ]
     },
     {
       "slug": "braintumor-qpain",
@@ -628,7 +637,10 @@
         "Limited and imbalanced labeled data may lead to overfitting or biased predictions.",
         "High computational cost of training deep CNN models like ResNet50 requires significant resources."
       ],
-      "insights": null
+      "insights": null,
+      "experiments": [
+        "Images split into 70% training, 15% testing and 15% validation."
+      ]
     }
   ],
   "skills": [
