@@ -20,7 +20,7 @@ export default function Skills({ skills: propSkills }: { skills?: Array<{ catego
         <div className="mb-12 lg:mb-16 text-left">
           {/* Section Index Marker */}
           <div className="flex items-center gap-2 mb-4 select-none" aria-hidden="true">
-            <span className="text-xs font-mono tracking-widest text-primary font-semibold">04</span>
+            <span className="text-xs font-mono tracking-widest text-primary font-semibold">05</span>
             <span className="text-xs text-border-active">/</span>
             <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Skills</span>
           </div>

@@ -89,7 +89,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
             <div>
               {/* Section Index Marker */}
               <div className="flex items-center gap-2 mb-4 select-none" aria-hidden="true">
-                <span className="text-xs font-mono tracking-widest text-primary font-semibold">06</span>
+                <span className="text-xs font-mono tracking-widest text-primary font-semibold">07</span>
                 <span className="text-xs text-border-active">/</span>
                 <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Contact</span>
               </div>

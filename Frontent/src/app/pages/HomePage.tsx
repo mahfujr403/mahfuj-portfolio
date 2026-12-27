@@ -1,5 +1,6 @@
 import Hero from "../components/Hero";
 import About from "../components/About";
+import Experience from "../components/Experience";
 import Skills from "../components/Skills";
 import Articles from "../components/Articles";
 import Contact from "../components/Contact";
@@ -100,6 +101,7 @@ export default function HomePage() {
       <Hero />
       <About />
       <Projects />
+      <Experience />
       <Publications />
       <Skills />
       <Articles />
