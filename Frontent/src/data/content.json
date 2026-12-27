@@ -217,7 +217,7 @@
         }
       ],
       "contributionSummary": "Improved recognition robustness under low illumination, occlusion, and facial expression variations.",
-      "methodology": null,
+      "methodology": "Images split into 70% training, 15% testing and 15% validation.",
       "keyResults": [
         "Ensemble model achieved 99.86% accuracy.",
         "DenseNet169 reached 99.52% accuracy.",
@@ -235,9 +235,6 @@
         "Ensemble learning significantly improves face recognition accuracy and robustness.",
         "Combining complementary CNN architectures yields better performance than individual models.",
         "Real-world face recognition requires models resilient to lighting, occlusion, and expression changes."
-      ],
-      "experiments": [
-        "Images split into 70% training, 15% testing and 15% validation."
       ]
     },
     {
@@ -514,7 +511,7 @@
         }
       ],
       "contributionSummary": "Combines features of EfficientNetV2 and ResNet50 models to classify lung and colon tissue images.",
-      "methodology": null,
+      "methodology": "Images split into 70% training, 15% testing and 15% validation.",
       "keyResults": null,
       "tldr": "A feature fusion approach for classifying lung and colon tissue images.",
       "resultsVisualization": null,
@@ -524,10 +521,7 @@
         "Handling complex tissue variations and overlapping patterns.",
         "Effectively fusing multiple deep feature representations."
       ],
-      "insights": null,
-      "experiments": [
-        "Images split into 70% training, 15% testing and 15% validation."
-      ]
+      "insights": null
     },
     {
       "slug": "ocr-qpain",
@@ -561,7 +555,7 @@
         }
       ],
       "contributionSummary": "This work enhances Bangla handwritten numeral recognition by combining multiple CNN models into an ensemble, achieving superior classification performance on the NumtaDB dataset.",
-      "methodology": null,
+      "methodology": "Images split into 70% training, 15% testing and 15% validation.",
       "keyResults": [
         "Ensemble Accuracy: 99.97%",
         "Best Individual Accuracy (InceptionV3): 99.86%"
@@ -579,10 +573,7 @@
         "Ensemble learning effectively leveraged the strengths of multiple CNN architectures.",
         "Most classification errors occurred between visually similar numeral classes (৫ and ৬)."
       ],
-      "certificateUrl": null,
-      "experiments": [
-        "Images split into 70% training, 15% testing and 15% validation."
-      ]
+      "certificateUrl": null
     },
     {
       "slug": "braintumor-qpain",
@@ -624,7 +615,7 @@
         }
       ],
       "contributionSummary": "Fine-tuned ResNet50 for multiclass brain tumor classification from MRI scans.",
-      "methodology": null,
+      "methodology": "Images split into 70% training, 15% testing and 15% validation.",
       "keyResults": [
         "Accuracy: 99.31%",
         "F1-Score: 99.35%"
@@ -637,10 +628,7 @@
         "Limited and imbalanced labeled data may lead to overfitting or biased predictions.",
         "High computational cost of training deep CNN models like ResNet50 requires significant resources."
       ],
-      "insights": null,
-      "experiments": [
-        "Images split into 70% training, 15% testing and 15% validation."
-      ]
+      "insights": null
     }
   ],
   "skills": [

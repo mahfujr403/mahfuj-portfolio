@@ -181,7 +181,7 @@ test("paper cards show no accuracy without its context", async () => {
 });
 
 test("the image split is given only where it is confirmed", () => {
-  const withSplit = content.publications.filter(({ experiments }) => /70% training/.test(experiments ?? "")).map(({ slug }) => slug);
+  const withSplit = content.publications.filter(({ methodology }) => /70% training/.test(methodology ?? "")).map(({ slug }) => slug);
   assert.deepEqual(withSplit.sort(), ["braintumor-qpain", "colon-lung-cancer-iccit", "face-recognition", "ocr-qpain"]);
 });
 
