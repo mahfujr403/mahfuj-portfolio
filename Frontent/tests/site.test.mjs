@@ -64,3 +64,10 @@ test("the site says Resume, not CV", async () => {
   }
   assert.doesNotMatch(html, /\bCV\b/);
 });
+
+test("the Resume button opens the PDF that is saved with the site", async () => {
+  // An outside link kept an old resume online after its claims were corrected.
+  assert.match(content.profile.resumeUrl, /^\/[\w-]+\.pdf$/);
+  const pdf = await read(`public${content.profile.resumeUrl}`);
+  assert.equal(String(pdf.subarray(0, 5)), "%PDF-");
+});
