@@ -1,20 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getProjectBySlug, listProjects } from "../../services/projectsApi";
-
-export function useProjects(limit = 20, offset = 0) {
-  const { data, isLoading, error, refetch } = useQuery({
-    queryKey: ["projects", limit, offset],
-    queryFn: () => listProjects(limit, offset),
-    staleTime: 5 * 60 * 1000,
-  });
-
-  return {
-    data: data ?? [],
-    loading: isLoading,
-    error: error instanceof Error ? error.message : null,
-    refresh: refetch,
-  };
-}
+import { getProjectBySlug } from "../../services/projectsApi";
 
 export function useProjectDetail(slug?: string) {
   const queryClient = useQueryClient();

@@ -40,7 +40,7 @@ export default function Articles({ articles: propArticles }: { articles?: any[] 
 
           {/* Section Heading */}
           <h2 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold font-display text-foreground tracking-tight leading-[1.15] mb-4">
-            Technical Writing &amp; Case Studies
+            Writing
           </h2>
 
           {/* Factual Context - Unmodified Existing Description */}
@@ -58,20 +58,20 @@ export default function Articles({ articles: propArticles }: { articles?: any[] 
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-start">
                     <div className="md:col-span-8 lg:col-span-9 space-y-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-4 w-20 bg-secondary/70 rounded" />
-                        <div className="h-4 w-24 bg-secondary/40 rounded" />
+                        <div className="h-4 w-20 bg-secondary/70 rounded-sm" />
+                        <div className="h-4 w-24 bg-secondary/40 rounded-sm" />
                       </div>
-                      <div className="h-6 w-3/4 bg-secondary/80 rounded" />
-                      <div className="h-4 w-full bg-secondary/40 rounded" />
-                      <div className="h-4 w-2/3 bg-secondary/30 rounded" />
+                      <div className="h-6 w-3/4 bg-secondary/80 rounded-sm" />
+                      <div className="h-4 w-full bg-secondary/40 rounded-sm" />
+                      <div className="h-4 w-2/3 bg-secondary/30 rounded-sm" />
                       <div className="flex gap-2 pt-2">
-                        <div className="h-5 w-16 bg-secondary/50 rounded" />
-                        <div className="h-5 w-20 bg-secondary/50 rounded" />
+                        <div className="h-5 w-16 bg-secondary/50 rounded-sm" />
+                        <div className="h-5 w-20 bg-secondary/50 rounded-sm" />
                       </div>
                     </div>
                     <div className="md:col-span-4 lg:col-span-3 flex md:flex-col md:items-end justify-between gap-3">
-                      <div className="h-4 w-24 bg-secondary/40 rounded hidden md:block" />
-                      <div className="h-4 w-20 bg-secondary/60 rounded" />
+                      <div className="h-4 w-24 bg-secondary/40 rounded-sm hidden md:block" />
+                      <div className="h-4 w-20 bg-secondary/60 rounded-sm" />
                     </div>
                   </div>
                 </div>
@@ -79,7 +79,7 @@ export default function Articles({ articles: propArticles }: { articles?: any[] 
             </div>
           ) : list.length === 0 ? (
             <div className="py-16 text-center text-sm font-mono text-muted-foreground">
-              No technical articles available in the archive at this time.
+              No articles yet.
             </div>
           ) : (
             list.map((article) => {
@@ -96,7 +96,7 @@ export default function Articles({ articles: propArticles }: { articles?: any[] 
                 <ContentWrapper
                   key={article.id || article.slug}
                   {...(linkProps as any)}
-                  className="block group py-8 sm:py-9 transition-colors hover:bg-secondary/15 px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-[10px]"
+                  className="block group py-8 sm:py-9 transition-colors hover:bg-secondary/15 px-3 sm:px-5 -mx-3 sm:-mx-5 rounded-lg"
                 >
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-start">
                     {/* Left/Main Column: Metadata, Title, Summary, Tags */}
@@ -139,7 +139,7 @@ export default function Articles({ articles: propArticles }: { articles?: any[] 
                           {article.tags.map((tag: string) => (
                             <span
                               key={tag}
-                              className="inline-flex items-center text-[11px] font-mono text-muted-foreground/80 px-2 py-0.5 rounded-[4px] bg-[#18202E] border border-border/60"
+                              className="inline-flex items-center text-xs font-mono text-muted-foreground/80 px-2 py-0.5 rounded-sm bg-secondary border border-border/60"
                             >
                               #{tag}
                             </span>

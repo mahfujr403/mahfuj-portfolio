@@ -1,16 +1,19 @@
-import { useState, useMemo, useEffect } from "react";
-import { Link } from "react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import PublicationCard from "../components/PublicationCard";
 import { Input } from "../components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../components/ui/select";
-import { Search, Filter, ArrowLeft, BookOpen } from "lucide-react";
+import { Search, Filter, ArrowLeft } from "lucide-react";
 import { usePublications } from "../hooks/usePublications";
 import { usePageMeta } from "../hooks/usePageMeta";
 
+const SORTS = ["year-desc", "year-asc", "title"];
+
 export default function AllPublicationsPage() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filterDomain, setFilterDomain] = useState("all");
-  const [sortBy, setSortBy] = useState("year-desc");
+  const [address, setAddress] = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState(address.get("q") ?? "");
+  const [chosenDomain, setFilterDomain] = useState(address.get("topic") ?? "all");
+  const [sortBy, setSortBy] = useState(SORTS.find((sort) => sort === address.get("sort")) ?? SORTS[0]);
   const { data: publications, loading } = usePublications(200, 0);
 
   usePageMeta(
@@ -18,29 +21,33 @@ export default function AllPublicationsPage() {
     "10 peer-reviewed conference papers on computer vision, medical imaging, Bangla digits and forecasting, with authors and DOI links.",
   );
 
-  useEffect(() => {
-    try {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    } catch {
-      // ignore
-    }
-  }, []);
-
   const domains = useMemo(() => {
     const uniqueDomains = Array.from(new Set(publications.map((p) => p.domain).filter(Boolean)));
     return ["all", ...uniqueDomains];
   }, [publications]);
 
+  const filterDomain = domains.includes(chosenDomain) ? chosenDomain : "all";
+
+  // Keeps the search in the address, so the list can be shared and "Back" shows it again.
+  useEffect(() => {
+    const wait = window.setTimeout(() => {
+      const next = new URLSearchParams();
+      if (searchQuery.trim()) next.set("q", searchQuery.trim());
+      if (chosenDomain !== "all") next.set("topic", chosenDomain);
+      if (sortBy !== SORTS[0]) next.set("sort", sortBy);
+      if (next.toString() !== address.toString()) setAddress(next, { replace: true, preventScrollReset: true });
+    }, 300);
+    return () => window.clearTimeout(wait);
+  }, [searchQuery, chosenDomain, sortBy, address, setAddress]);
+
   const filteredAndSortedPublications = useMemo(() => {
     let filtered = publications;
 
     if (searchQuery) {
-      const query = searchQuery.toLowerCase();
+      const query = searchQuery.trim().toLowerCase();
       filtered = filtered.filter(
         (pub) =>
-          [pub.title, pub.venue, pub.contributionSummary].some((text) => text?.toLowerCase().includes(query))
+          [pub.title, pub.venue, pub.publisher, pub.domain, pub.contributionSummary, ...pub.authors].some((text) => text?.toLowerCase().includes(query))
       );
     }
 
@@ -65,11 +72,11 @@ export default function AllPublicationsPage() {
   }, [publications, searchQuery, filterDomain, sortBy]);
 
   return (
-    <div className="min-h-screen pt-24 pb-20">
+    <div className="min-h-screen pt-8 sm:pt-10 pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           to="/#publications"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-8 group"
+          className="inline-flex items-center gap-2 min-h-7 text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-7 group"
         >
           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
           <span>Back to Home</span>
@@ -77,13 +84,8 @@ export default function AllPublicationsPage() {
 
         {/* Page Header */}
         <div className="mb-10 text-left">
-          <div className="flex items-center gap-2 mb-3 select-none" aria-hidden="true">
-            <span className="text-xs font-mono tracking-widest text-primary font-semibold">ARCHIVE</span>
-            <span className="text-xs text-border-active">/</span>
-            <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Publications</span>
-          </div>
           <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold font-display text-foreground tracking-tight mb-3">
-            Complete Publications Index
+            Publications
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
             Peer-reviewed conference papers, with authors in the published order.
@@ -91,13 +93,14 @@ export default function AllPublicationsPage() {
         </div>
 
         {/* Filter and Search Toolbar */}
-        <div className="bg-[#111620] border border-border rounded-[10px] p-5 sm:p-6 mb-8 shadow-xs">
+        <div className="bg-card border border-border rounded-lg p-5 sm:p-6 mb-8 shadow-xs">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
             <div className="md:col-span-6 relative">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" size={17} />
               <Input
-                type="text"
-                placeholder="Search by title, venue, or contribution keywords..."
+                type="search"
+                aria-label="Search publications"
+                placeholder="Search by title, topic, author or venue"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -106,7 +109,7 @@ export default function AllPublicationsPage() {
 
             <div className="md:col-span-3">
               <Select value={filterDomain} onValueChange={setFilterDomain}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Topic">
                   <div className="flex items-center gap-2 truncate">
                     <Filter size={14} className="text-primary shrink-0" />
                     <SelectValue placeholder="Domain" />
@@ -115,7 +118,7 @@ export default function AllPublicationsPage() {
                 <SelectContent>
                   {domains.map((domain) => (
                     <SelectItem key={domain} value={domain}>
-                      {domain === "all" ? "All Research Domains" : domain}
+                      {domain === "all" ? "All topics" : domain}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -124,23 +127,23 @@ export default function AllPublicationsPage() {
 
             <div className="md:col-span-3">
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Sort by">
                   <SelectValue placeholder="Sort by" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="year-desc">Year (Newest First)</SelectItem>
-                  <SelectItem value="year-asc">Year (Oldest First)</SelectItem>
-                  <SelectItem value="title">Title (Alphabetical)</SelectItem>
+                  <SelectItem value="year-desc">Newest first</SelectItem>
+                  <SelectItem value="year-asc">Oldest first</SelectItem>
+                  <SelectItem value="title">Title, A to Z</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs font-mono text-muted-foreground">
-            <p>
+            <p role="status">
               {loading && publications.length === 0
-                ? "Indexing publications..."
-                : `DISPLAYING ${filteredAndSortedPublications.length} OF ${publications.length} PAPERS`}
+                ? "Loading…"
+                : `${filteredAndSortedPublications.length} of ${publications.length} papers`}
             </p>
             {(searchQuery || filterDomain !== "all") && (
               <button
@@ -148,7 +151,8 @@ export default function AllPublicationsPage() {
                   setSearchQuery("");
                   setFilterDomain("all");
                 }}
-                className="text-primary hover:underline cursor-pointer"
+                type="button"
+                className="inline-flex items-center min-h-7 text-accent-foreground hover:underline cursor-pointer"
               >
                 Reset filters
               </button>
@@ -162,15 +166,15 @@ export default function AllPublicationsPage() {
             {[1, 2, 3, 4, 5].map((i) => (
               <div key={i} className="py-7 sm:py-8 space-y-3.5 animate-pulse">
                 <div className="flex items-center gap-2">
-                  <div className="h-4 w-20 bg-secondary/60 rounded" />
-                  <div className="h-4 w-24 bg-secondary/40 rounded" />
-                  <div className="h-4 w-16 bg-secondary/40 rounded" />
+                  <div className="h-4 w-20 bg-secondary/60 rounded-sm" />
+                  <div className="h-4 w-24 bg-secondary/40 rounded-sm" />
+                  <div className="h-4 w-16 bg-secondary/40 rounded-sm" />
                 </div>
-                <div className="h-6 w-3/4 bg-secondary/70 rounded" />
-                <div className="h-4 w-1/2 bg-secondary/40 rounded" />
-                <div className="h-4 w-full bg-secondary/30 rounded" />
+                <div className="h-6 w-3/4 bg-secondary/70 rounded-sm" />
+                <div className="h-4 w-1/2 bg-secondary/40 rounded-sm" />
+                <div className="h-4 w-full bg-secondary/30 rounded-sm" />
                 <div className="flex justify-between items-center pt-3 border-t border-border/40">
-                  <div className="h-4 w-44 bg-secondary/40 rounded" />
+                  <div className="h-4 w-44 bg-secondary/40 rounded-sm" />
                   <div className="flex gap-2">
                     <div className="h-7 w-16 bg-secondary/50 rounded-md" />
                     <div className="h-7 w-20 bg-secondary/50 rounded-md" />
@@ -180,13 +184,14 @@ export default function AllPublicationsPage() {
             ))}
           </div>
         ) : filteredAndSortedPublications.length === 0 ? (
-          <div className="text-center py-20 bg-card border border-border rounded-[10px] p-8">
-            <p className="text-muted-foreground text-sm font-mono">No research papers match your current query.</p>
+          <div className="text-center py-20 bg-card border border-border rounded-lg p-8">
+            <p className="text-muted-foreground text-sm font-mono">No paper matches this search.</p>
           </div>
         ) : (
           <div className="w-full divide-y divide-border/60">
+            <h2 className="sr-only">Papers</h2>
             {filteredAndSortedPublications.map((publication) => (
-              <PublicationCard key={publication.id} publication={publication} compact />
+              <PublicationCard key={publication.id} publication={publication} />
             ))}
           </div>
         )}

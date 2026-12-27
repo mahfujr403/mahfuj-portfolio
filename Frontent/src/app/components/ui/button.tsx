@@ -5,14 +5,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "./utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-primary focus-visible:ring-primary/40 focus-visible:ring-[2px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive select-none cursor-pointer",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 focus-visible:border-primary aria-invalid:ring-destructive/20 aria-invalid:border-destructive select-none cursor-pointer",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground font-medium hover:bg-blue-600 active:scale-[0.99] shadow-xs",
+          "bg-primary-fill text-primary-foreground font-medium hover:bg-primary-hover active:scale-[0.99] shadow-xs",
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/30 active:scale-[0.99]",
+          "bg-destructive text-white hover:bg-destructive/90 active:scale-[0.99]",
         outline:
           "border border-border bg-transparent text-foreground hover:bg-secondary/60 hover:border-border-active active:scale-[0.99]",
         secondary:

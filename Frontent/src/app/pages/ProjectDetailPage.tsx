@@ -1,25 +1,16 @@
 import { useParams, Link } from "react-router";
-import { useEffect } from "react";
 import { useProjectDetail } from "../hooks/useProjects";
 import { usePageMeta } from "../hooks/usePageMeta";
 import projectRoles from "../../data/project-roles.json";
+import projectPapers from "../../data/project-papers.json";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { Github, ExternalLink, ArrowLeft, Database, Cpu, Rocket, Zap, AlertCircle, UserRound, Lightbulb, Code, Copy } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import { toast } from "sonner";
+import { Github, ExternalLink, ArrowLeft, Database, Cpu, Rocket, Zap, AlertCircle, UserRound, Lightbulb, Code, FileText } from "lucide-react";
+import ResultsCharts, { drawableCharts } from "../components/ResultsCharts";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
   const { project, loading, error } = useProjectDetail(slug);
-
-  useEffect(() => {
-    try {
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
-    } catch {
-      // ignore
-    }
-  }, [slug]);
 
   usePageMeta(
     project?.title ? `${project.title} | Md. Mahfujur Rahman` : "Project | Md. Mahfujur Rahman",
@@ -29,14 +20,14 @@ export default function ProjectDetailPage() {
 
   if (loading && !project) {
     return (
-      <div className="min-h-screen pt-24 pb-20">
+      <div className="min-h-screen pt-8 sm:pt-10 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-pulse">
           <div className="h-6 w-32 bg-secondary/60 rounded-md mb-8" />
-          <div className="w-full h-80 sm:h-96 rounded-xl bg-secondary/40 mb-8 border border-border" />
-          <div className="bg-card border border-border rounded-xl p-8 mb-8 space-y-4">
+          <div className="w-full h-80 sm:h-96 rounded-lg bg-secondary/40 mb-8 border border-border" />
+          <div className="bg-card border border-border rounded-lg p-8 mb-8 space-y-4">
             <div className="h-8 w-2/3 bg-secondary/60 rounded-md" />
-            <div className="h-4 w-full bg-secondary/40 rounded" />
-            <div className="h-4 w-4/5 bg-secondary/40 rounded" />
+            <div className="h-4 w-full bg-secondary/40 rounded-sm" />
+            <div className="h-4 w-4/5 bg-secondary/40 rounded-sm" />
           </div>
         </div>
       </div>
@@ -45,13 +36,13 @@ export default function ProjectDetailPage() {
 
   if (!project && !loading) {
     return (
-      <div className="min-h-screen pt-24 pb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center bg-card border border-border rounded-[10px]">
+      <div className="min-h-screen pt-8 sm:pt-10 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center bg-card border border-border rounded-lg">
           <h1 className="text-2xl font-bold font-display text-foreground mb-3">Project Not Found</h1>
           {error && <p className="text-sm font-mono text-muted-foreground mb-6">{error}</p>}
           <Link
             to="/#projects"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground font-semibold rounded-lg text-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-primary-fill text-primary-foreground font-semibold rounded-md text-sm"
           >
             ← Return to Projects
           </Link>
@@ -61,13 +52,14 @@ export default function ProjectDetailPage() {
   }
 
   const role = (projectRoles as Record<string, string>)[project.slug];
+  const paperSlug = (projectPapers as Record<string, string>)[project.slug];
   const techStack: string[] = Array.isArray(project.techStack) ? project.techStack.filter(Boolean) : [];
   const metrics: any[] = Array.isArray(project.metrics) ? project.metrics.filter(Boolean) : [];
   const optimizations: string[] = Array.isArray(project.optimization) ? project.optimization.filter(Boolean) : [];
   const challenges: string[] = Array.isArray(project.challenges) ? project.challenges.filter(Boolean) : [];
   const learnings: string[] = Array.isArray(project.learnings) ? project.learnings.filter(Boolean) : [];
   const apiDocs: any[] = Array.isArray(project.apiDocs) ? project.apiDocs.filter(Boolean) : [];
-  const resultsVisualization: any[] = Array.isArray(project.resultsVisualization) ? project.resultsVisualization.filter(Boolean) : [];
+  const charts = drawableCharts(Array.isArray(project.resultsVisualization) ? project.resultsVisualization : []);
 
   const datasetName = project.dataset?.name && project.dataset.name !== "N/A" ? project.dataset.name : null;
   const datasetSize = project.dataset?.size && project.dataset.size !== "N/A" && project.dataset.size !== "Data unavailable" ? project.dataset.size : null;
@@ -96,11 +88,11 @@ export default function ProjectDetailPage() {
   const hasLearnings = learnings.length > 0;
 
   return (
-    <div className="min-h-screen pt-24 pb-20">
+    <div className="min-h-screen pt-8 sm:pt-10 pb-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Link
           to="/#projects"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-8 group"
+          className="inline-flex items-center gap-2 min-h-7 text-sm font-medium text-muted-foreground hover:text-primary transition-colors mb-7 group"
         >
           <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
           <span>Back to Projects</span>
@@ -108,22 +100,21 @@ export default function ProjectDetailPage() {
 
         {/* Hero Media Banner */}
         {project.imageUrl && (
-          <div className="w-full h-72 sm:h-96 rounded-[10px] overflow-hidden mb-8 border border-border bg-secondary/30">
+          <div className="w-full aspect-[17/10] sm:aspect-[5/2] rounded-lg overflow-hidden mb-8 border border-border bg-secondary/30">
             <img
               src={project.imageUrl}
               alt={project.title}
-              loading="lazy"
               decoding="async"
               onError={(e) => {
                 (e.currentTarget.parentElement as HTMLElement | null)?.style.setProperty('display', 'none');
               }}
-              className="w-full h-full object-cover"
+              className="w-full h-full object-cover object-[50%_30%]"
             />
           </div>
         )}
 
         {/* Header Hero Section */}
-        <div className="bg-card border border-border rounded-[10px] p-6 sm:p-8 mb-8 shadow-xs">
+        <div className="bg-card border border-border rounded-lg p-6 sm:p-8 mb-8 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-6">
             <div className="flex-1 min-w-0">
               <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-xs font-mono text-primary mb-3">
@@ -140,14 +131,14 @@ export default function ProjectDetailPage() {
               )}
             </div>
 
-            {(project.githubUrl || project.liveDemoUrl) && (
+            {(project.githubUrl || project.liveDemoUrl || paperSlug) && (
               <div className="flex flex-wrap gap-2.5 shrink-0">
                 {project.githubUrl && (
                   <a
                     href={project.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-secondary/50 text-foreground hover:bg-secondary hover:border-border-active text-sm font-semibold transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-secondary/50 text-foreground hover:bg-secondary hover:border-border-active text-sm font-semibold transition-all"
                   >
                     <Github size={16} />
                     <span>GitHub Repository</span>
@@ -158,11 +149,20 @@ export default function ProjectDetailPage() {
                     href={project.liveDemoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 text-sm font-semibold transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 text-sm font-semibold transition-all"
                   >
                     <ExternalLink size={16} />
                     <span>Live demo</span>
                   </a>
+                )}
+                {paperSlug && (
+                  <Link
+                    to={`/publications/${paperSlug}`}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-border bg-secondary/50 text-foreground hover:bg-secondary hover:border-border-active text-sm font-semibold transition-all"
+                  >
+                    <FileText size={16} />
+                    <span>Related paper</span>
+                  </Link>
                 )}
               </div>
             )}
@@ -227,19 +227,19 @@ export default function ProjectDetailPage() {
                   {(datasetName || datasetSize || datasetSource) && (
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       {datasetName && (
-                        <div className="p-3 rounded-lg bg-secondary/40 border border-border">
+                        <div className="p-3 rounded-md bg-secondary/40 border border-border">
                           <p className="text-xs font-mono uppercase text-muted-foreground mb-1">Name</p>
                           <p className="text-sm font-medium text-foreground">{datasetName}</p>
                         </div>
                       )}
                       {datasetSize && (
-                        <div className="p-3 rounded-lg bg-secondary/40 border border-border">
+                        <div className="p-3 rounded-md bg-secondary/40 border border-border">
                           <p className="text-xs font-mono uppercase text-muted-foreground mb-1">Scale</p>
                           <p className="text-sm font-medium text-foreground">{datasetSize}</p>
                         </div>
                       )}
                       {datasetSource && (
-                        <div className="p-3 rounded-lg bg-secondary/40 border border-border">
+                        <div className="p-3 rounded-md bg-secondary/40 border border-border">
                           <p className="text-xs font-mono uppercase text-muted-foreground mb-1">Origin</p>
                           <p className="text-sm font-medium text-foreground">{datasetSource}</p>
                         </div>
@@ -250,7 +250,7 @@ export default function ProjectDetailPage() {
                   {datasetPreprocessing.length > 0 && (
                     <div>
                       <p className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2">
-                        Preprocessing steps:
+                        Preprocessing
                       </p>
                       <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-muted-foreground">
                         {datasetPreprocessing.map((step: string, idx: number) => (
@@ -285,7 +285,7 @@ export default function ProjectDetailPage() {
                 <CardContent className="space-y-6">
                   {/* Dedicated Architecture Backbone Showcase */}
                   {hasModelArchitecture && (
-                    <div className="rounded-xl p-4 sm:p-5 bg-secondary/30 border border-border space-y-2">
+                    <div className="rounded-lg p-4 sm:p-5 bg-secondary/30 border border-border space-y-2">
                       <div className="flex items-center gap-2">
                         <Cpu className="text-primary size-4 shrink-0" />
                         <span className="text-xs font-mono font-semibold uppercase tracking-wider text-muted-foreground">
@@ -307,27 +307,12 @@ export default function ProjectDetailPage() {
                   {/* Architecture text, as stored for this project */}
                   {project.systemArchitecture && (
                     <div>
-                      <div className="flex items-center justify-between mb-2">
+                      <div className="mb-2">
                         <span className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
                           How it works
                         </span>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            try {
-                              await navigator.clipboard.writeText(project.systemArchitecture);
-                              toast.success("Architecture specification copied!");
-                            } catch {
-                              toast.error("Failed to copy");
-                            }
-                          }}
-                          className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline cursor-pointer font-mono"
-                        >
-                          <Copy size={12} />
-                          <span>Copy Spec</span>
-                        </button>
                       </div>
-                      <div className="bg-background border border-border p-4 rounded-xl overflow-x-auto">
+                      <div className="bg-background border border-border p-4 rounded-lg overflow-x-auto">
                         <pre className="font-mono text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">
                           {project.systemArchitecture}
                         </pre>
@@ -338,44 +323,13 @@ export default function ProjectDetailPage() {
               </Card>
             )}
 
-            {/* Performance Metrics Visualization */}
-            {resultsVisualization.length > 0 && (
+            {charts.length > 0 && (
               <Card className="bg-card border-border shadow-xs">
                 <CardHeader>
-                  <CardTitle className="text-foreground font-display text-lg">Performance Metrics & Evaluation</CardTitle>
+                  <CardTitle className="text-foreground font-display text-lg">Results</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {resultsVisualization.map((viz: any, idx: number) => {
-                    if (viz.type === "bar" && viz.data?.labels && viz.data?.values) {
-                      const chartData = viz.data.labels.map((label: string, i: number) => ({
-                        name: label,
-                        value: viz.data.values[i],
-                      }));
-                      return (
-                        <div key={idx} className="w-full pt-2">
-                          <ResponsiveContainer width="100%" height={280}>
-                            <BarChart data={chartData}>
-                              <CartesianGrid strokeDasharray="3 3" stroke="#1e2633" />
-                              <XAxis dataKey="name" stroke="#64748b" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
-                              <YAxis stroke="#64748b" tick={{ fontSize: 11, fontFamily: 'monospace' }} />
-                              <Tooltip
-                                contentStyle={{
-                                  backgroundColor: '#0e131b',
-                                  border: '1px solid #1e2633',
-                                  borderRadius: '8px',
-                                  color: '#f1f5f9',
-                                  fontSize: '12px',
-                                  fontFamily: 'monospace',
-                                }}
-                              />
-                              <Bar dataKey="value" fill="#00e5ff" radius={[4, 4, 0, 0]} />
-                            </BarChart>
-                          </ResponsiveContainer>
-                        </div>
-                      );
-                    }
-                    return null;
-                  })}
+                  <ResultsCharts charts={charts} />
                 </CardContent>
               </Card>
             )}
@@ -392,7 +346,7 @@ export default function ProjectDetailPage() {
                 <CardContent>
                   <div className="space-y-3">
                     {apiDocs.map((api: any, idx: number) => (
-                      <div key={idx} className="border border-border bg-secondary/30 rounded-lg p-3.5">
+                      <div key={idx} className="border border-border bg-secondary/30 rounded-md p-3.5">
                         <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
                           {api.method && (
                             <Badge variant="default" className="text-xs font-mono">
@@ -400,7 +354,7 @@ export default function ProjectDetailPage() {
                             </Badge>
                           )}
                           {api.endpoint && (
-                            <code className="text-xs font-mono bg-background border border-border px-2 py-0.5 rounded text-foreground">
+                            <code className="text-xs font-mono bg-background border border-border px-2 py-0.5 rounded-sm text-foreground">
                               {api.endpoint}
                             </code>
                           )}
@@ -423,12 +377,12 @@ export default function ProjectDetailPage() {
               {hasMetrics && (
                 <Card className="bg-card border-border shadow-xs">
                   <CardHeader>
-                    <CardTitle className="text-foreground font-display text-base">Key Metrics & Benchmarks</CardTitle>
+                    <CardTitle className="text-foreground font-display text-base">Results</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-3">
                       {metrics.map((metric: any, idx: number) => (
-                        <div key={idx} className="flex items-center justify-between p-2.5 rounded-lg bg-secondary/30 border border-border">
+                        <div key={idx} className="flex items-center justify-between p-2.5 rounded-md bg-secondary/30 border border-border">
                           <span className="text-xs text-muted-foreground">{metric.name}</span>
                           <span className="text-xs font-mono font-bold text-primary">{metric.value}</span>
                         </div>
@@ -448,8 +402,8 @@ export default function ProjectDetailPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="rounded-lg border border-border bg-secondary/30 p-3.5">
-                      <p className="text-[11px] uppercase tracking-wider font-mono text-muted-foreground mb-1.5">Target Platform</p>
+                    <div className="rounded-md border border-border bg-secondary/30 p-3.5">
+                      <p className="text-xs uppercase tracking-wider font-mono text-muted-foreground mb-1.5">Hosted on</p>
                       <p className="text-sm font-medium text-foreground">{deploymentPlatform}</p>
                     </div>
                   </CardContent>
@@ -462,7 +416,7 @@ export default function ProjectDetailPage() {
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-foreground font-display text-base">
                       <Zap className="text-amber-400 size-4" />
-                      <span>Inference Optimization</span>
+                      <span>Optimization</span>
                     </CardTitle>
                   </CardHeader>
                   <CardContent>

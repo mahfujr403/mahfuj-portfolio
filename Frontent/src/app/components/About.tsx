@@ -1,4 +1,4 @@
-import { BookOpen, FolderGit2, Trophy, Activity, Cpu, ShieldCheck, Terminal } from "lucide-react";
+import { BookOpen, FolderGit2, Trophy, Activity, Cpu, ShieldCheck, Terminal, GraduationCap } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useProfile } from "../hooks/useProfile";
 import { fetchPortfolioStats } from "../../services/statsApi";
@@ -120,11 +120,23 @@ export default function About({
               </p>
             ) : (
               <div className="space-y-2 animate-pulse">
-                <div className="h-4 w-full bg-secondary/40 rounded" />
-                <div className="h-4 w-5/6 bg-secondary/40 rounded" />
-                <div className="h-4 w-4/6 bg-secondary/40 rounded" />
+                <div className="h-4 w-full bg-secondary/40 rounded-sm" />
+                <div className="h-4 w-5/6 bg-secondary/40 rounded-sm" />
+                <div className="h-4 w-4/6 bg-secondary/40 rounded-sm" />
               </div>
             )}
+
+            <div className="flex items-start gap-3 pt-4 border-t border-border-subtle">
+              <GraduationCap className="size-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <h3 className="text-sm sm:text-base font-semibold font-display text-foreground leading-snug">
+                  B.Sc. in Computer Science and Engineering
+                </h3>
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  Varendra University, 2022–2026. CGPA 3.51/4.00
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Highlights / Stats: Clean Credential Cards */}
@@ -134,16 +146,16 @@ export default function About({
               return (
                 <div
                   key={item.label}
-                  className="p-3 sm:p-3.5 rounded-[10px] bg-[#111620] border border-border hover:border-border-active transition-colors flex items-center gap-3.5 shadow-xs"
+                  className="p-3 sm:p-3.5 rounded-lg bg-card border border-border hover:border-border-active transition-colors flex items-center gap-3.5 shadow-xs"
                 >
-                  <div className="size-9 rounded-lg bg-[#18202E] border border-border flex items-center justify-center shrink-0">
+                  <div className="size-9 rounded-md bg-secondary border border-border flex items-center justify-center shrink-0">
                     <ItemIcon className="size-4 text-primary" aria-hidden="true" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="text-base sm:text-lg font-bold font-display text-foreground tracking-tight leading-tight">
                       {item.value}
                     </div>
-                    <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-muted-foreground/80">
+                    <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground/80">
                       {item.label}
                     </div>
                   </div>
@@ -169,7 +181,7 @@ export default function About({
             return (
               <div
                 key={pillar.title}
-                className={`p-4 sm:p-5 rounded-[12px] bg-[#111620] border border-border ${pillar.border} transition-all duration-300 group hover:-translate-y-0.5 relative overflow-hidden flex flex-col justify-between shadow-xs`}
+                className={`p-4 sm:p-5 rounded-lg bg-card border border-border ${pillar.border} transition-all duration-300 group hover:-translate-y-0.5 relative overflow-hidden flex flex-col justify-between shadow-xs`}
               >
                 {/* Decorative circle glow in top-right corner */}
                 <div
@@ -178,7 +190,7 @@ export default function About({
                 />
 
                 <div>
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[#18202E] border border-border flex items-center justify-center mb-3 group-hover:border-primary/40 transition-colors shrink-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-secondary border border-border flex items-center justify-center mb-3 group-hover:border-primary/40 transition-colors shrink-0">
                     <PillarIcon className={pillar.iconColor} size={16} />
                   </div>
                   <h3 className="font-display font-semibold text-sm sm:text-base text-foreground mb-1.5 group-hover:text-primary transition-colors leading-snug">
@@ -189,7 +201,7 @@ export default function About({
                   </p>
                 </div>
                 <div className="pt-2 border-t border-border/50">
-                  <span className="text-[10px] sm:text-[11px] font-mono text-muted-foreground/80 group-hover:text-foreground transition-colors block truncate">
+                  <span className="text-xs font-mono text-muted-foreground/80 group-hover:text-foreground transition-colors block truncate">
                     {pillar.tag}
                   </span>
                 </div>

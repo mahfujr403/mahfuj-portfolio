@@ -2,10 +2,16 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { listPages, notFoundHtml, pageHtml } from "../scripts/page-html.mjs";
+import { ownerPosition } from "../src/services/authors.ts";
+import { apaCitation, bibtexCitation } from "../src/services/citations.ts";
+import { sizedImage } from "../src/services/images.ts";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url));
 const content = JSON.parse(await read("src/data/content.json"));
 const roles = JSON.parse(await read("src/data/project-roles.json"));
+const homePapers = JSON.parse(await read("src/data/home-papers.json"));
+const projectPapers = JSON.parse(await read("src/data/project-papers.json"));
 const html = String(await read("index.html"));
 
 test("saved content has every section of the home page", () => {
@@ -52,9 +58,47 @@ test("the OncoVision entry matches the app", async () => {
   const project = content.projects.find(({ slug }) => slug === "oncovision-ai");
   // The models get raw 0-255 values, and nothing loads a model during a request.
   assert.doesNotMatch(JSON.stringify(project), /normali[sz]ation|lazy|only when needed|Python 3\.10/i);
-  // An own picture must exist, or visitors see an empty frame.
-  assert.match(project.imageUrl, /^\/images\//);
-  assert.ok((await read(`public${project.imageUrl}`)).length > 0);
+  // The card names every network of the ensemble, as the project page does.
+  const card = String(await read("src/app/components/ProjectCard.tsx"));
+  const detail = card.match(/value: "Multi-Model Ensemble Inference",\s+detail: "([^"]+)"/)[1];
+  for (const name of project.model.architecture.match(/\w*Net\w*\d/g)) assert.ok(detail.includes(name), name);
+});
+
+test("every project picture is saved with the site", async () => {
+  // A missing picture shows an empty frame.
+  for (const { slug, imageUrl } of content.projects) {
+    assert.match(imageUrl, /^\/images\//, slug);
+    assert.ok((await read(`public${imageUrl}`)).length > 0, slug);
+  }
+});
+
+test("the home page shows both first-author papers", () => {
+  const papers = homePapers.map((slug) => content.publications.find((paper) => paper.slug === slug));
+  assert.equal(papers.filter(Boolean).length, 3);
+  const isFirst = ({ authors }) => /^Md\.? Mahfujur Rahman$/.test(authors[0]);
+  for (const paper of content.publications.filter(isFirst)) assert.ok(homePapers.includes(paper.slug), paper.slug);
+});
+
+test("every project links to a paper that exists", () => {
+  for (const { slug } of content.projects) {
+    assert.ok(content.publications.some((paper) => paper.slug === projectPapers[slug]), slug);
+  }
+});
+
+const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+
+test("buttons, texts and form fields have enough contrast", async () => {
+  const theme = String(await read("src/styles/theme.css"));
+  const colour = (name) => theme.match(new RegExp(`--${name}: (#\\w{6})`))[1];
+  assert.ok(contrast("#ffffff", colour("primary-fill")) >= 4.5);
+  assert.ok(contrast("#ffffff", colour("primary-hover")) >= 4.5);
+  for (const surface of ["background", "card"]) {
+    assert.ok(contrast(colour("muted-foreground"), colour(surface)) >= 4.5, surface);
+    assert.ok(contrast(colour("input"), colour(surface)) >= 3, surface);
+  }
 });
 
 test("the site says Resume, not CV", async () => {
@@ -102,4 +146,73 @@ test("the home page, the menu and the section numbers have the same order", asyn
   assert.deepEqual([...navbar.matchAll(/href: "\/#(\w+)"/g)].map(([, id]) => id), ids);
   // The menu's scroll check goes from the bottom of the page to the top.
   assert.deepEqual([...navbar.matchAll(/\{ id: "(\w+)"/g)].map(([, id]) => id).reverse(), ["hero", ...ids]);
+});
+
+test("APA and BibTeX citations follow their formats", async () => {
+  const details = JSON.parse(await read("src/data/citation-details.json"));
+  const paper = content.publications.find(({ slug }) => slug === "mango-weather-impact-rajshahi");
+  assert.equal(
+    apaCitation(paper, details[paper.slug]),
+    "Al Bassam, A., Tamim, A., Rahman, M. M., Ikbal, M. M., & Asadujjaman, D. M. (2026). " +
+      "Trend and anomaly detection of weather variables and their agro-implications for mango cultivation in Rajshahi. " +
+      "In 2026 IEEE 2nd International Conference on Quantum Photonics, Artificial Intelligence & Networking (QPAIN) (pp. 1–6). " +
+      "IEEE. https://doi.org/10.1109/QPAIN69676.2026.11545534",
+  );
+  const bibtex = bibtexCitation(paper, details[paper.slug]);
+  assert.match(bibtex, /^@inproceedings\{albassam2026trend,/);
+  assert.match(bibtex, /author = \{Al Bassam, Abdullah and Tamim, Abdullah and Rahman, Md Mahfujur and /);
+  assert.match(bibtex, /Artificial Intelligence \\& Networking/);
+  for (const { slug } of content.publications) assert.ok(details[slug]?.pages, slug);
+});
+
+test("the owner's place in the author list is right", () => {
+  const places = Object.fromEntries(content.publications.map(({ slug, authors }) => [slug, ownerPosition(authors)]));
+  assert.ok(Object.values(places).every(Boolean));
+  assert.equal(places["ocr-icdsa"], "1st author");
+  assert.equal(places["ocr-qpain"], "3rd author");
+  assert.equal(ownerPosition(["Someone Else"]), "");
+});
+
+test("paper cards show no accuracy without its context", async () => {
+  assert.doesNotMatch(String(await read("src/app/components/PublicationCard.tsx")), /keyResults|accuracy:/);
+  for (const { slug, tldr, contributionSummary } of content.publications) {
+    assert.doesNotMatch(`${tldr} ${contributionSummary}`, /\d%/, slug);
+  }
+});
+
+test("a certificate is shown with one paper only", () => {
+  const certificates = content.publications.map((paper) => paper.certificateUrl).filter(Boolean);
+  assert.equal(new Set(certificates).size, certificates.length);
+});
+
+test("every page has its own title, text and address for link previews", () => {
+  const pages = listPages(content);
+  assert.equal(pages.length, content.projects.length + content.publications.length + content.blogs.length + 1);
+  for (const page of pages) {
+    const result = pageHtml(html, page);
+    assert.ok(page.title && page.text, page.path);
+    assert.ok(result.includes(`<link rel="canonical" href="https://md-mahfujur-rahman.vercel.app${page.path}" />`), page.path);
+    assert.ok(result.includes(`<meta property="og:url" content="https://md-mahfujur-rahman.vercel.app${page.path}" />`), page.path);
+  }
+  assert.match(notFoundHtml(html), /name="robots" content="noindex"/);
+  assert.doesNotMatch(notFoundHtml(html), /rel="canonical"/);
+});
+
+test("unknown addresses are not answered with the home page", async () => {
+  const { rewrites } = JSON.parse(await read("vercel.json"));
+  assert.deepEqual(rewrites.map(({ source }) => source), ["/api/:path*"]);
+});
+
+test("the saved article is there and brings no styles of its own", async () => {
+  const articles = JSON.parse(await read("src/data/articles.json"));
+  for (const { slug } of content.blogs) {
+    assert.ok(articles[slug]?.content.length > 500, slug);
+    assert.doesNotMatch(articles[slug].content, /<(style|script)/, slug);
+  }
+});
+
+test("only Cloudinary pictures are asked for in a smaller size", () => {
+  const picture = "https://res.cloudinary.com/x/image/upload/v1/a.png";
+  assert.equal(sizedImage(picture, 640), "https://res.cloudinary.com/x/image/upload/f_auto,q_auto,c_limit,w_640/v1/a.png");
+  assert.equal(sizedImage("/images/a.jpg", 640), "/images/a.jpg");
 });

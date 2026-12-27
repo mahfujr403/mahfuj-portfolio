@@ -19,7 +19,6 @@ export function fillFromSavedContent(queryClient: QueryClient) {
   seed(["experience"], saved.experience);
   seed(["blogs"], saved.blogs);
   seed(["projects", 6, 0], saved.projects.slice(0, 6));
-  seed(["publications", 3, 0], publications.slice(0, 3));
   seed(["publications", 200, 0], publications);
   saved.projects.forEach((project) => seed(["project", project.slug], project));
   publications.forEach((publication) => seed(["publication", publication.slug], publication));

@@ -45,24 +45,24 @@ export default function Projects({ projects: propProjects }: { projects?: any[] 
         {showSkeleton ? (
           <div className="space-y-10">
             {/* Featured project skeleton */}
-            <div className="rounded-[12px] border border-border bg-[#111620] overflow-hidden animate-pulse">
+            <div className="rounded-lg border border-border bg-card overflow-hidden animate-pulse">
               <div className="w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.5/1] bg-secondary/40" />
               <div className="p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="h-8 w-3/4 bg-secondary/60 rounded" />
-                  <div className="h-4 w-full bg-secondary/30 rounded" />
-                  <div className="h-4 w-5/6 bg-secondary/30 rounded" />
+                  <div className="h-8 w-3/4 bg-secondary/60 rounded-sm" />
+                  <div className="h-4 w-full bg-secondary/30 rounded-sm" />
+                  <div className="h-4 w-5/6 bg-secondary/30 rounded-sm" />
                   <div className="flex gap-3 pt-4">
                     <div className="h-9 w-28 bg-secondary/50 rounded-md" />
                     <div className="h-9 w-28 bg-secondary/50 rounded-md" />
                   </div>
                 </div>
                 <div className="lg:col-span-5 space-y-4 lg:border-l lg:border-border/60 lg:pl-8">
-                  <div className="h-4 w-32 bg-secondary/40 rounded" />
+                  <div className="h-4 w-32 bg-secondary/40 rounded-sm" />
                   <div className="flex gap-2">
-                    <div className="h-6 w-16 bg-secondary/40 rounded" />
-                    <div className="h-6 w-20 bg-secondary/40 rounded" />
-                    <div className="h-6 w-14 bg-secondary/40 rounded" />
+                    <div className="h-6 w-16 bg-secondary/40 rounded-sm" />
+                    <div className="h-6 w-20 bg-secondary/40 rounded-sm" />
+                    <div className="h-6 w-14 bg-secondary/40 rounded-sm" />
                   </div>
                 </div>
               </div>
@@ -71,12 +71,12 @@ export default function Projects({ projects: propProjects }: { projects?: any[] 
             {/* Secondary projects skeleton grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
               {[1, 2].map((i) => (
-                <div key={i} className="rounded-[10px] border border-border bg-[#111620] overflow-hidden animate-pulse">
+                <div key={i} className="rounded-lg border border-border bg-card overflow-hidden animate-pulse">
                   <div className="w-full aspect-[16/10] bg-secondary/40" />
                   <div className="p-6 space-y-4">
-                    <div className="h-6 w-3/4 bg-secondary/60 rounded" />
-                    <div className="h-4 w-full bg-secondary/30 rounded" />
-                    <div className="h-4 w-2/3 bg-secondary/30 rounded" />
+                    <div className="h-6 w-3/4 bg-secondary/60 rounded-sm" />
+                    <div className="h-4 w-full bg-secondary/30 rounded-sm" />
+                    <div className="h-4 w-2/3 bg-secondary/30 rounded-sm" />
                     <div className="flex gap-2 pt-4">
                       <div className="h-8 w-20 bg-secondary/50 rounded-md" />
                       <div className="h-8 w-20 bg-secondary/50 rounded-md" />
@@ -100,7 +100,7 @@ export default function Projects({ projects: propProjects }: { projects?: any[] 
               <div className="pt-2">
                 <div className="flex items-center gap-4 mb-8">
                   <h3 className="text-xs font-mono uppercase tracking-widest text-muted-foreground select-none">
-                    Additional Architectures &amp; Systems
+                    Other project{secondaryProjects.length > 1 && "s"}
                   </h3>
                   <div className="h-[1px] flex-1 bg-border/60" />
                 </div>

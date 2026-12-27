@@ -14,24 +14,24 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       toastOptions={{
         style: {
-          background: "#111620",
-          border: "1px solid #222C3D",
-          color: "#F8FAFC",
+          background: "var(--card)",
+          border: "1px solid var(--border)",
+          color: "var(--foreground)",
           boxShadow: "0 12px 32px -8px rgba(0, 0, 0, 0.7)",
-          borderRadius: "8px",
+          borderRadius: "var(--radius-md)",
           padding: "14px 16px",
         },
         classNames: {
           toast:
-            "group font-sans transition-all duration-200 border !border-[#222C3D] hover:!border-[#334155]",
-          title: "font-semibold text-sm text-[#F8FAFC] tracking-tight",
-          description: "text-xs text-[#94A3B8] mt-0.5",
+            "group font-sans transition-all duration-200 border !border-border hover:!border-border-active",
+          title: "font-semibold text-sm text-foreground tracking-tight",
+          description: "text-xs text-muted-foreground mt-0.5",
           closeButton:
-            "!opacity-100 !bg-[#18202E] !border-[#222C3D] !text-[#94A3B8] hover:!text-[#F8FAFC] hover:!bg-[#222C3D] !transition-all !w-5 !h-5 !top-2 !right-2",
+            "!opacity-100 !bg-secondary !border-border !text-muted-foreground hover:!text-foreground hover:!bg-border !transition-all !w-5 !h-5 !top-2 !right-2",
           actionButton:
-            "bg-[#3B82F6] text-white text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-[#2563EB] transition-colors",
+            "bg-primary text-white text-xs font-semibold px-3 py-1.5 rounded-md hover:bg-primary-fill transition-colors",
           cancelButton:
-            "bg-[#18202E] border border-[#222C3D] text-[#94A3B8] text-xs font-medium px-3 py-1.5 rounded-md hover:text-[#F8FAFC] hover:bg-[#222C3D] transition-colors",
+            "bg-secondary border border-border text-muted-foreground text-xs font-medium px-3 py-1.5 rounded-md hover:text-foreground hover:bg-border transition-colors",
         },
       }}
       icons={{

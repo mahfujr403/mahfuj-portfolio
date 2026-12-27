@@ -6,8 +6,8 @@ export default function NotFoundPage() {
   usePageMeta("Page not found | Md. Mahfujur Rahman", null, { hidden: true });
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="text-center max-w-md bg-card border border-border rounded-[10px] p-8 sm:p-10 shadow-2xl">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-primary/10 border border-primary/20 text-primary mb-5">
+      <div className="text-center max-w-md bg-card border border-border rounded-lg p-8 sm:p-10 shadow-2xl">
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-md bg-primary/10 border border-primary/20 text-primary mb-5">
           <AlertTriangle size={24} />
         </div>
         <h1 className="text-5xl sm:text-6xl font-extrabold font-display text-foreground tracking-tight mb-2">
@@ -21,7 +21,7 @@ export default function NotFoundPage() {
         </p>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground text-sm font-semibold rounded-lg hover:bg-primary/90 transition-all shadow-sm active:scale-[0.98]"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-fill text-primary-foreground text-sm font-semibold rounded-md hover:bg-primary-hover transition-all shadow-sm active:scale-[0.98]"
         >
           <Home size={16} />
           <span>Return to Home</span>

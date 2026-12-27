@@ -4,11 +4,13 @@ import Experience from "../components/Experience";
 import Skills from "../components/Skills";
 import Articles from "../components/Articles";
 import Contact from "../components/Contact";
-import { useLocation } from "react-router";
+import { useLocation, useNavigationType, useOutletContext } from "react-router";
 import { useEffect, useRef } from "react";
 import Projects from "../components/Projects";
 import Publications from "../components/Publications";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { moveFocusTo, scrollBehavior } from "../navigation";
+import type { LayoutContext } from "../layouts/RootLayout";
 
 // The same text as in index.html.
 const HOME_DESCRIPTION =
@@ -16,20 +18,22 @@ const HOME_DESCRIPTION =
 
 export default function HomePage() {
   const location = useLocation();
+  const { isFirstPage } = useOutletContext<LayoutContext>();
+  // Back and Forward restore the old place, so the section in the address must not win.
+  const isReturning = useNavigationType() === "POP" && !isFirstPage;
   const containerRef = useRef<HTMLDivElement>(null);
 
   usePageMeta("Md. Mahfujur Rahman | Machine Learning Engineer", HOME_DESCRIPTION);
 
   useEffect(() => {
-    const stateTarget = (location.state as any)?.scrollTo as string | undefined;
-    const hashTarget = location.hash ? location.hash.replace(/^#/, "") : undefined;
-    const target = stateTarget || hashTarget;
-    if (!target) return;
+    document.documentElement.style.scrollBehavior = "";
+    if (isReturning) return;
 
-    if (target === "home" || target === "hero") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
+    const target = location.hash.slice(1);
+    const section = target ? document.getElementById(target) : null;
+    if (section) moveFocusTo(section);
+    // A link on this page: the router has scrolled already.
+    if (!target || (location.state?.fromHome && !isFirstPage)) return;
 
     let isCancelled = false;
     let userScrolled = false;
@@ -52,13 +56,10 @@ export default function HomePage() {
         try {
           window.scrollTo({
             top: targetY,
-            behavior: smooth ? "smooth" : ("instant" as ScrollBehavior),
+            behavior: smooth ? scrollBehavior() : ("instant" as ScrollBehavior),
           });
         } catch {
           window.scrollTo(0, targetY);
-        }
-        if (stateTarget && typeof window !== "undefined" && window.history?.replaceState) {
-          window.history.replaceState(null, "", location.pathname + (location.hash || `#${target}`));
         }
       }
     };
@@ -94,7 +95,7 @@ export default function HomePage() {
       window.removeEventListener("wheel", stopTracking);
       window.removeEventListener("touchmove", stopTracking);
     };
-  }, [location.pathname, location.hash, location.state]);
+  }, [location.key, location.hash, isReturning]);
 
   return (
     <div ref={containerRef}>

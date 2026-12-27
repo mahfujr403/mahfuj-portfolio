@@ -1,5 +1,3 @@
-@custom-variant dark (&:is(.dark *));
-
 :root {
   --font-size: 16px;
 
@@ -18,7 +16,11 @@
 
   /* Interaction Accent - Restrained Technical Cobalt */
   --primary: #3b82f6;
-  --primary-hover: #2563eb;
+  /* Behind white text: 5.2:1, and 6.7:1 on hover. --primary itself has only 3.7:1. */
+  --primary-fill: #2563eb;
+  --primary-hover: #1d4ed8;
+  /* Keyboard focus */
+  --focus: #93c5fd;
   --primary-foreground: #ffffff;
 
   /* Secondary - Surface Muted */
@@ -43,7 +45,8 @@
   --border-subtle: #182232;
   --border-active: #334155;
   --border-accent: rgba(59, 130, 246, 0.4);
-  --input: #222c3d;
+  /* 3.4:1 on a card, so the fields can be seen */
+  --input: #5f6e85;
   --input-background: #0e121a;
   --switch-background: #18202e;
   --ring: rgba(59, 130, 246, 0.4);
@@ -59,58 +62,11 @@
   --font-weight-medium: 500;
   --font-weight-normal: 400;
 
-  /* Standardized Editorial Corner Radii */
-  --radius: 0.5rem;
+  /* Corners: labels, controls, cards */
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-portrait: 10px;
+  --radius-lg: 10px;
   --radius-full: 9999px;
-
-  /* Charts & Benchmark Visualizations */
-  --chart-1: #3b82f6;
-  --chart-2: #10b981;
-  --chart-3: #6366f1;
-  --chart-4: #f59e0b;
-  --chart-5: #ef4444;
-
-  /* Sidebar */
-  --sidebar: #111620;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #3b82f6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #18202e;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #222c3d;
-  --sidebar-ring: rgba(59, 130, 246, 0.4);
-}
-
-.dark {
-  --background: #0b0e14;
-  --foreground: #f8fafc;
-  --card: #111620;
-  --card-foreground: #f8fafc;
-  --popover: #111620;
-  --popover-foreground: #f8fafc;
-  --primary: #3b82f6;
-  --primary-hover: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #18202e;
-  --secondary-foreground: #cbd5e1;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --text-tertiary: #64748b;
-  --accent: rgba(59, 130, 246, 0.08);
-  --accent-foreground: #60a5fa;
-  --destructive: #ef4444;
-  --destructive-foreground: #ffffff;
-  --border: #222c3d;
-  --border-subtle: #182232;
-  --border-active: #334155;
-  --border-accent: rgba(59, 130, 246, 0.4);
-  --input: #222c3d;
-  --input-background: #0e121a;
-  --ring: rgba(59, 130, 246, 0.4);
 }
 
 @theme inline {
@@ -125,6 +81,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-fill: var(--primary-fill);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -149,49 +106,43 @@
   --color-input-background: var(--input-background);
   --color-switch-background: var(--switch-background);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
-  --radius-portrait: var(--radius-portrait);
-  --radius-xl: 12px;
-  --radius-2xl: 14px;
   --radius-full: var(--radius-full);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/40;
+    @apply border-border;
+  }
+
+  /* One clear frame for keyboard users, on every link, button and field. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* Headings and sections get the focus from links, so they need no frame. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
   }
 
   body {
     @apply bg-background text-foreground;
-    background-color: #0b0e14;
+    background-color: var(--background);
     min-height: 100vh;
     position: relative;
   }
 
   ::selection {
     background-color: rgba(59, 130, 246, 0.25);
-    color: #f8fafc;
+    color: var(--foreground);
   }
 
   /* Semantic heading defaults */
   html {
     font-size: var(--font-size);
-    scroll-behavior: smooth;
   }
 
   section[id] {
@@ -222,21 +173,21 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: #0b0e14;
+    background: var(--background);
   }
 
   ::-webkit-scrollbar-thumb {
-    background: #182232;
+    background: var(--border-subtle);
     border-radius: 3px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: #222c3d;
+    background: var(--border);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #182232 #0b0e14;
+    scrollbar-color: var(--border-subtle) var(--background);
   }
 }
 
@@ -251,11 +202,112 @@
 }
 
 /* Touch screens: buttons and button-like links are at least 44 px high. */
-@media (max-width: 767px) {
+@media (pointer: coarse) {
   a.inline-flex,
   button.inline-flex,
   main input,
   main [role="combobox"] {
     min-height: 2.75rem;
   }
+}
+
+/* The text of an article comes from the database, with its own class names. */
+.article {
+  color: var(--muted-foreground);
+  line-height: 1.75;
+}
+
+.article :is(p, ul, ol, blockquote, pre, figure, .rj-figure, .rj-chips) {
+  margin-block: 1rem;
+}
+
+.article :is(h2, h3) {
+  margin-top: 2.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.article strong,
+.article .rj-name-inline,
+.article .rj-highlight {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.article a {
+  color: var(--accent-foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.article ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.article ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+
+.article blockquote,
+.article .rj-figure {
+  border-left: 2px solid var(--primary);
+  padding-left: 1rem;
+}
+
+.article blockquote p {
+  color: var(--foreground);
+  margin: 0;
+}
+
+.article .rj-entry-date,
+.article .rj-fig-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--accent-foreground);
+}
+
+.article .rj-entry-date {
+  margin-top: 2.5rem;
+}
+
+.article .rj-entry-date + * h2 {
+  margin-top: 0.25rem;
+}
+
+.article .rj-fig-value {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.article .rj-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.article .rj-chip {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  padding: 0.125rem 0.5rem;
+}
+
+.article img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+.article pre {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  padding: 1rem;
 }

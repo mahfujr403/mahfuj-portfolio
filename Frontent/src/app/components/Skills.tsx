@@ -45,15 +45,15 @@ export default function Skills({ skills: propSkills }: { skills?: Array<{ catego
                   <div className="md:col-span-4 flex items-start gap-3">
                     <div className="w-8 h-8 rounded-md bg-secondary/60 shrink-0 mt-0.5" />
                     <div className="space-y-1.5">
-                      <div className="h-5 w-36 bg-secondary/70 rounded" />
-                      <div className="h-3 w-24 bg-secondary/40 rounded" />
+                      <div className="h-5 w-36 bg-secondary/70 rounded-sm" />
+                      <div className="h-3 w-24 bg-secondary/40 rounded-sm" />
                     </div>
                   </div>
                   <div className="md:col-span-8 grid grid-cols-2 sm:grid-cols-2 gap-x-4 sm:gap-x-8 gap-y-2.5 sm:gap-y-3.5">
                     {[1, 2, 3, 4].map((j) => (
                       <div key={j} className="flex items-center gap-3 py-1">
-                        <div className="w-4 h-4 rounded bg-secondary/60 shrink-0" />
-                        <div className="h-4 w-32 bg-secondary/60 rounded" />
+                        <div className="w-4 h-4 rounded-sm bg-secondary/60 shrink-0" />
+                        <div className="h-4 w-32 bg-secondary/60 rounded-sm" />
                       </div>
                     ))}
                   </div>

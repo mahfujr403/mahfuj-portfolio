@@ -121,7 +121,7 @@
       ],
       "githubUrl": "https://github.com/mahfujr403/Aquatic-Epidemiology---Fish-Disease-Classification",
       "liveDemoUrl": "https://fish-disease.onrender.com/",
-      "imageUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1778869250/home_lbafin.png",
+      "imageUrl": "/images/fish-disease.jpg",
       "tag": "Flask",
       "id": 2,
       "problemStatement": "Fish diseases can look alike in photos. The app shows how a trained model responds to a new image.",
@@ -413,7 +413,7 @@
           "source": "Collected by our team"
         }
       ],
-      "contributionSummary": "Introduced a primary Bangla handwritten numeral dataset and achieved 99.52% accuracy using ensemble learning.",
+      "contributionSummary": "Introduces a primary Bangla handwritten numeral dataset and compares an ensemble with single deep learning models.",
       "methodology": null,
       "keyResults": [
         "Ensemble Accuracy: 99.52%",
@@ -536,7 +536,6 @@
       "paperUrl": "https://ieeexplore.ieee.org/abstract/document/11172196",
       "proofUrl": null,
       "eventPhotos": null,
-      "certificateUrl": "https://res.cloudinary.com/dmpjh1aqa/image/upload/v1779054419/Screenshot_2026-05-18_034511_jjc1pi.png",
       "authors": [
         "Md. Mahmuduzzaman Ikbal",
         "D. M. Asadujjaman",
@@ -573,7 +572,8 @@
       "insights": [
         "Ensemble learning effectively leveraged the strengths of multiple CNN architectures.",
         "Most classification errors occurred between visually similar numeral classes (৫ and ৬)."
-      ]
+      ],
+      "certificateUrl": null
     },
     {
       "slug": "braintumor-qpain",
@@ -646,6 +646,12 @@
         },
         {
           "name": "CNN"
+        },
+        {
+          "name": "Medical Imaging"
+        },
+        {
+          "name": "OCR"
         }
       ]
     },
@@ -680,6 +686,12 @@
         },
         {
           "name": "Docker"
+        },
+        {
+          "name": "FastAPI"
+        },
+        {
+          "name": "Keras"
         }
       ]
     },

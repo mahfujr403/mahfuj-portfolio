@@ -8,6 +8,8 @@ import {
   Filter,
   Database,
   PenTool,
+  Microscope,
+  ScanText,
 } from "lucide-react";
 import {
   SiReact,
@@ -226,6 +228,8 @@ const SKILL_MAP: Record<string, SkillMeta> = {
   cnn: { Icon: Layers, color: "#6366F1" },
   convolutionalneuralnetworks: { Icon: Layers, color: "#6366F1" },
   convolutionalneuralnetworkscnn: { Icon: Layers, color: "#6366F1" },
+  medicalimaging: { Icon: Microscope, color: "#10B981" },
+  ocr: { Icon: ScanText, color: "#F59E0B" },
   researchwriting: { Icon: PenTool, color: "#00E5FF" },
 };
 

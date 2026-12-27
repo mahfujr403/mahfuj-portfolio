@@ -3,16 +3,19 @@ import { ArrowRight } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listPublications } from "../../services/publicationsApi";
 import { Link } from "react-router";
+import homePapers from "../../data/home-papers.json";
 
 export default function Publications({ publications: propPublications }: { publications?: any[] }) {
   const queryClient = useQueryClient();
-  const { data: hookPublications = [], isLoading } = useQuery({
-    queryKey: ["publications", 3, 0],
-    queryFn: () => listPublications(3, 0),
+  // The full list, which the publications page uses too. Only the chosen papers are shown here.
+  const { data: allPublications = [], isLoading } = useQuery({
+    queryKey: ["publications", 200, 0],
+    queryFn: () => listPublications(200, 0),
     enabled: !propPublications,
   });
 
-  const featuredPublications = propPublications ?? hookPublications;
+  const chosen = homePapers.flatMap((slug) => allPublications.find((paper) => paper.slug === slug) ?? []);
+  const featuredPublications = propPublications ?? (chosen.length > 0 ? chosen : allPublications.slice(0, 3));
   const showSkeleton = isLoading && !propPublications;
 
   return (
@@ -45,15 +48,15 @@ export default function Publications({ publications: propPublications }: { publi
               {[1, 2, 3].map((i) => (
                 <div key={i} className="py-7 sm:py-8 space-y-3.5 animate-pulse">
                   <div className="flex items-center gap-2">
-                    <div className="h-4 w-20 bg-secondary/60 rounded" />
-                    <div className="h-4 w-24 bg-secondary/40 rounded" />
-                    <div className="h-4 w-16 bg-secondary/40 rounded" />
+                    <div className="h-4 w-20 bg-secondary/60 rounded-sm" />
+                    <div className="h-4 w-24 bg-secondary/40 rounded-sm" />
+                    <div className="h-4 w-16 bg-secondary/40 rounded-sm" />
                   </div>
-                  <div className="h-6 w-3/4 bg-secondary/70 rounded" />
-                  <div className="h-4 w-1/2 bg-secondary/40 rounded" />
-                  <div className="h-4 w-full bg-secondary/30 rounded" />
+                  <div className="h-6 w-3/4 bg-secondary/70 rounded-sm" />
+                  <div className="h-4 w-1/2 bg-secondary/40 rounded-sm" />
+                  <div className="h-4 w-full bg-secondary/30 rounded-sm" />
                   <div className="flex justify-between items-center pt-3 border-t border-border/40">
-                    <div className="h-4 w-44 bg-secondary/40 rounded" />
+                    <div className="h-4 w-44 bg-secondary/40 rounded-sm" />
                     <div className="flex gap-2">
                       <div className="h-7 w-16 bg-secondary/50 rounded-md" />
                       <div className="h-7 w-20 bg-secondary/50 rounded-md" />
@@ -65,7 +68,7 @@ export default function Publications({ publications: propPublications }: { publi
           ) : (
             <div className="border-t border-border/70 divide-y divide-border/60">
               {featuredPublications.map((publication) => (
-                <PublicationCard key={publication.id} publication={publication} compact />
+                <PublicationCard key={publication.id} publication={publication} />
               ))}
             </div>
           )}
@@ -82,7 +85,7 @@ export default function Publications({ publications: propPublications }: { publi
                 staleTime: 5 * 60 * 1000,
               });
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary text-foreground border border-border text-xs sm:text-sm font-medium rounded-md hover:bg-secondary/80 hover:border-border-active transition-colors select-none focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary text-foreground border border-border text-xs sm:text-sm font-medium rounded-md hover:bg-secondary/80 hover:border-border-active transition-colors select-none"
           >
             <span>See all publications</span>
             <ArrowRight size={14} />

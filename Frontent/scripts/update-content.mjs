@@ -20,6 +20,12 @@ const [profile, stats, projectList, paperList, skills, experience, blogs] = awai
 const projects = await Promise.all(projectList.map((item) => get(`projects/${item.slug}`)));
 const publications = await Promise.all(paperList.map((item) => get(`publications/${item.slug}`)));
 
+// The article page styles the text itself.
+const articles = await Promise.all(blogs.map(async ({ slug }) => {
+  const article = await get(`blogs/${slug}`);
+  return [slug, { ...article, content: article.content.replace(/<(style|script)[\s\S]*?<\/\1>/g, "").replaceAll("\r\n", "\n").trim() }];
+}));
+
 const content = {
   profile,
   stats,
@@ -44,5 +50,6 @@ ${pages.map((page) => `  <url><loc>${site}${page}</loc></url>`).join("\n")}
 
 const root = new URL("../", import.meta.url);
 await writeFile(new URL("src/data/content.json", root), JSON.stringify(content, null, 2) + "\n");
+await writeFile(new URL("src/data/articles.json", root), JSON.stringify(Object.fromEntries(articles), null, 2) + "\n");
 await writeFile(new URL("public/sitemap.xml", root), sitemap);
 console.log(`Saved ${projects.length} projects, ${publications.length} papers and ${pages.length} addresses.`);

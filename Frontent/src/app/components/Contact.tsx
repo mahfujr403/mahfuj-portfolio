@@ -1,11 +1,10 @@
-import { Mail, Phone, Linkedin, Github, Send, MapPin, GraduationCap, ArrowUpRight } from "lucide-react";
+import { Mail, Phone, Linkedin, Github, Send, MapPin, GraduationCap, ArrowUpRight, CircleAlert, CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { useProfile } from "../hooks/useProfile";
 import { submitContact } from "../../services/contactApi";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
-import { toast } from "sonner";
 
 export default function Contact({ profile: propProfile }: { profile?: any }) {
   const { data: hookProfile } = useProfile();
@@ -17,53 +16,24 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
     subject: "",
     message: "",
   });
-  const [submitting, setSubmitting] = useState(false);
+  // "sent" and "failed" stay beside the form until the next try.
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const submitting = status === "sending";
 
+  // The browser checks for empty fields and the form of the email address.
   const handleSubmitMessage = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (
-      !contactForm.name.trim() ||
-      !contactForm.email.trim() ||
-      !contactForm.subject.trim() ||
-      !contactForm.message.trim()
-    ) {
-      toast.error("Please fill in all required fields");
-      return;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(contactForm.email.trim())) {
-      toast.error("Please enter a valid email address");
-      return;
-    }
-
+    setStatus("sending");
     try {
-      setSubmitting(true);
       await submitContact(contactForm);
-
-      toast.success("Message sent successfully!");
-
-      setContactForm({
-        name: "",
-        email: "",
-        subject: "",
-        message: "",
-      });
+      setContactForm({ name: "", email: "", subject: "", message: "" });
+      setStatus("sent");
     } catch {
-      toast.error("Unable to deliver message right now. You can email directly.", {
-        action: {
-          label: "Email Directly",
-          onClick: () => {
-            const recipient = profile.email || "mahfujr403@gmail.com";
-            window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(contactForm.subject)}&body=${encodeURIComponent(contactForm.message)}`;
-          },
-        },
-      });
-    } finally {
-      setSubmitting(false);
+      setStatus("failed");
     }
   };
+
+  const emailInstead = `mailto:${profile.email || "mahfujr403@gmail.com"}?subject=${encodeURIComponent(contactForm.subject)}&body=${encodeURIComponent(contactForm.message)}`;
 
   const getSocialIcon = (platform: string) => {
     switch (platform.toLowerCase()) {
@@ -116,13 +86,13 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                   {profile.email && (
                     <a
                       href={`mailto:${profile.email}`}
-                      className="flex items-center gap-3.5 text-sm text-foreground/90 hover:text-primary transition-colors group focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-lg p-2.5 sm:p-3 bg-[#111620] border border-border hover:border-border-active"
+                      className="flex items-center gap-3.5 text-sm text-foreground/90 hover:text-primary transition-colors group rounded-md p-2.5 sm:p-3 bg-card border border-border hover:border-border-active"
                     >
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#18202E] border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary group-hover:border-primary/40 transition-colors shrink-0">
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-secondary border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary group-hover:border-primary/40 transition-colors shrink-0">
                         <Mail size={15} />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[10px] sm:text-[11px] font-mono text-muted-foreground block">Email</span>
+                        <span className="text-xs font-mono text-muted-foreground block">Email</span>
                         <span className="font-medium text-foreground group-hover:text-primary transition-colors truncate block text-xs sm:text-sm">
                           {profile.email}
                         </span>
@@ -133,13 +103,13 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                   {profile.phone && (
                     <a
                       href={`tel:${profile.phone}`}
-                      className="flex items-center gap-3.5 text-sm text-foreground/90 hover:text-primary transition-colors group focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] rounded-lg p-2.5 sm:p-3 bg-[#111620] border border-border hover:border-border-active"
+                      className="flex items-center gap-3.5 text-sm text-foreground/90 hover:text-primary transition-colors group rounded-md p-2.5 sm:p-3 bg-card border border-border hover:border-border-active"
                     >
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#18202E] border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary group-hover:border-primary/40 transition-colors shrink-0">
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-secondary border border-border flex items-center justify-center text-muted-foreground group-hover:text-primary group-hover:border-primary/40 transition-colors shrink-0">
                         <Phone size={15} />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[10px] sm:text-[11px] font-mono text-muted-foreground block">Phone</span>
+                        <span className="text-xs font-mono text-muted-foreground block">Phone</span>
                         <span className="font-medium text-foreground group-hover:text-primary transition-colors truncate block text-xs sm:text-sm">
                           {profile.phone}
                         </span>
@@ -148,12 +118,12 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                   )}
 
                   {profile.location && (
-                    <div className="flex items-center gap-3.5 text-sm text-foreground/90 rounded-lg p-2.5 sm:p-3 bg-[#111620] border border-border">
-                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-[#18202E] border border-border flex items-center justify-center text-muted-foreground shrink-0">
+                    <div className="flex items-center gap-3.5 text-sm text-foreground/90 rounded-md p-2.5 sm:p-3 bg-card border border-border">
+                      <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-secondary border border-border flex items-center justify-center text-muted-foreground shrink-0">
                         <MapPin size={15} />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-[10px] sm:text-[11px] font-mono text-muted-foreground block">Location</span>
+                        <span className="text-xs font-mono text-muted-foreground block">Location</span>
                         <span className="font-medium text-foreground truncate block text-xs sm:text-sm">
                           {profile.location}
                         </span>
@@ -163,11 +133,11 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                 </div>
               </div>
 
-              {/* Profiles & Networks */}
+              {/* Profiles */}
               {profile.socialLinks && profile.socialLinks.length > 0 && (
                 <div className="space-y-4 pt-4 border-t border-border/60">
                   <h3 className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                    Profiles &amp; Networks
+                    Profiles
                   </h3>
 
                   <div className="flex flex-wrap gap-2 sm:gap-2.5">
@@ -180,7 +150,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                           href={social.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[6px] border border-border bg-[#111620] hover:bg-[#18202E] hover:border-border-active text-xs font-medium text-foreground/90 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px] flex-1 min-w-[95px]"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-border bg-card hover:bg-secondary hover:border-border-active text-xs font-medium text-foreground/90 hover:text-primary transition-colors flex-1 min-w-[95px]"
                         >
                           <Icon size={14} className="text-muted-foreground shrink-0" />
                           <span>{platformLabel}</span>
@@ -196,7 +166,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
 
           {/* Right Column: Contact Form */}
           <div className="lg:col-span-7">
-            <div className="bg-[#111620] border border-border rounded-[10px] p-6 sm:p-8">
+            <div className="bg-card border border-border rounded-lg p-6 sm:p-8">
               <div className="mb-6">
                 <h3 className="text-lg sm:text-xl font-bold font-display text-foreground leading-snug">
                   Send a Message
@@ -214,6 +184,8 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                     </label>
                     <Input
                       id="contact-name"
+                      name="name"
+                      autoComplete="name"
                       type="text"
                       placeholder="Your name"
                       value={contactForm.name}
@@ -227,6 +199,8 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                     </label>
                     <Input
                       id="contact-email"
+                      name="email"
+                      autoComplete="email"
                       type="email"
                       placeholder="you@company.com"
                       value={contactForm.email}
@@ -238,10 +212,11 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
 
                 <div>
                   <label htmlFor="contact-subject" className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
-                    Subject Matter <span className="text-primary">*</span>
+                    Subject <span className="text-primary">*</span>
                   </label>
                   <Input
                     id="contact-subject"
+                      name="subject"
                     type="text"
                     placeholder="e.g., ML Engineer role"
                     value={contactForm.subject}
@@ -252,10 +227,11 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
 
                 <div>
                   <label htmlFor="contact-message" className="block text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
-                    Detailed Message <span className="text-primary">*</span>
+                    Message <span className="text-primary">*</span>
                   </label>
                   <Textarea
                     id="contact-message"
+                      name="message"
                     placeholder="Hello Mahfujur, I would like to discuss an opportunity, hiring inquiry, or research collaboration regarding..."
                     rows={5}
                     value={contactForm.message}
@@ -268,12 +244,12 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                   <Button
                     type="submit"
                     disabled={submitting}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md bg-primary text-primary-foreground font-medium text-sm hover:bg-[#2563EB] disabled:opacity-50 disabled:pointer-events-none transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-primary/40 focus-visible:ring-[2px]"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md bg-primary-fill text-primary-foreground font-medium text-sm hover:bg-primary-hover disabled:opacity-50 disabled:pointer-events-none transition-colors duration-150 cursor-pointer"
                   >
                     {submitting ? (
                       <>
                         <span className="size-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
-                        <span>Sending Message...</span>
+                        <span>Sending…</span>
                       </>
                     ) : (
                       <>
@@ -282,6 +258,28 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                       </>
                     )}
                   </Button>
+                </div>
+
+                {/* Always on the page, so screen readers notice when its text changes */}
+                <div role="status" className="text-sm leading-relaxed">
+                  {status === "sent" && (
+                    <p className="flex items-start gap-2 text-emerald-400">
+                      <CircleCheck size={16} className="mt-1 shrink-0" aria-hidden="true" />
+                      Your message was sent. I will reply by email.
+                    </p>
+                  )}
+                  {status === "failed" && (
+                    <p className="flex items-start gap-2 text-rose-300">
+                      <CircleAlert size={16} className="mt-1 shrink-0" aria-hidden="true" />
+                      <span>
+                        Your message was not sent. Your text is still here, so you can try again or{" "}
+                        <a href={emailInstead} className="font-semibold text-foreground underline underline-offset-2">
+                          send it by email
+                        </a>
+                        .
+                      </span>
+                    </p>
+                  )}
                 </div>
               </form>
             </div>

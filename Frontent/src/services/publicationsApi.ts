@@ -82,6 +82,7 @@ export function normalizePublication(publication: any, fallback: any = {}) {
     doiUrl: source.doiUrl ?? source.doi_url ?? fallbackSource.doiUrl ?? fallbackSource.doi_url ?? null,
     paperUrl: source.paperUrl ?? source.paper_url ?? fallbackSource.paperUrl ?? fallbackSource.paper_url ?? null,
     proofUrl: source.proofUrl ?? source.proof_url ?? fallbackSource.proofUrl ?? fallbackSource.proof_url ?? null,
+    certificateUrl: source.certificateUrl ?? source.certificate_url ?? fallbackSource.certificateUrl ?? fallbackSource.certificate_url ?? null,
     eventPhotos: toArray(source.eventPhotos ?? source.event_photos ?? fallbackSource.eventPhotos ?? fallbackSource.event_photos).filter(Boolean),
     // Two co-authors share the name "Md. Mahfujur Rahman" on some papers, so
     // equal names must not be merged.
