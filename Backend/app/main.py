@@ -91,7 +91,7 @@ _DETAIL_CACHE = "public, max-age=600, s-maxage=600, stale-while-revalidate=120"
 
 # Without a fixed order, editing a row can move it in the list. The previous and
 # next links use the same order.
-_PUBLICATION_ORDER = (models.Publication.year.desc(), models.Publication.id.desc())
+_PUBLICATION_ORDER = (models.Publication.year.desc().nulls_last(), models.Publication.id.desc())
 
 
 @app.get("/health")

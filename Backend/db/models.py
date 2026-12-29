@@ -70,6 +70,13 @@ class Project(Base):
     learnings = Column(ARRAY(Text))
     api_docs = Column(JSONB)
     results_visualization = Column(JSONB)
+    # The "My role" text of the project page.
+    role = Column(Text)
+    # slug of the paper behind the project. The two pages link to each other.
+    paper_slug = Column(Text)
+    # Texts of the card on the home page: {"badge", "highlights": [{"label", "value", "detail"}],
+    # "steps": [{"title", "detail"}]}. Without them the card shows the model and the dataset.
+    card = Column(JSONB)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
@@ -103,6 +110,11 @@ class Publication(Base):
     deployment = Column(Text)
     challenges = Column(ARRAY(Text))
     insights = Column(ARRAY(Text))
+    # For the citation, from the publisher's DOI record.
+    pages = Column(Text)
+    proceedings = Column(Text)
+    # Place on the home page, 1 is first. Empty: only on the page with all papers.
+    home_order = Column(Integer)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
