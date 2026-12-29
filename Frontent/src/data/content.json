@@ -78,9 +78,9 @@
         ]
       },
       "model": {
+        "details": "Limits: it has not been tested on an independent dataset, its check for pictures that are not tissue lets some through, and its scores are not calibrated probabilities. The free demo server currently runs two of the three models.",
         "framework": "TensorFlow/Keras",
-        "architecture": "Weighted ensemble of MobileNetV2, DenseNet121, and EfficientNetV2B0+ResNet50 Feature Fusion",
-        "details": "Limits: it has not been tested on an independent dataset, its check for pictures that are not tissue lets some through, and its scores are not calibrated probabilities. The free demo server currently runs two of the three models."
+        "architecture": "Weighted ensemble of MobileNetV2, DenseNet121, and EfficientNetV2B0+ResNet50 Feature Fusion"
       },
       "systemArchitecture": "User → React SPA → FastAPI (/api/v1) → Services → Repositories → PostgreSQL (Neon)\n       ↓\n   AI Runtime Manager → Model Registry → Hugging Face Hub (Model Download) → Prediction Engine → Ensemble Engine → Prediction History",
       "metrics": null,
@@ -114,24 +114,10 @@
         }
       ],
       "resultsVisualization": null,
-      "createdAt": "2026-12-26T07:33:10",
-      "updatedAt": "2026-12-26T07:33:10",
       "role": "I trained the classification models for our IEEE ICCIT 2025 paper, as its first author. Later I built this application around them as a personal project: backend, frontend, tests and deployment.",
       "paperSlug": "colon-lung-cancer-iccit",
       "card": {
         "badge": "Multi-Model Ensemble",
-        "highlights": [
-          {
-            "label": "Task",
-            "value": "5-Class Histopathology Classification",
-            "detail": "Research prototype, not clinically validated"
-          },
-          {
-            "label": "Architecture",
-            "value": "Multi-Model Ensemble Inference",
-            "detail": "MobileNetV2, DenseNet121 and an EfficientNetV2B0 + ResNet50 fusion"
-          }
-        ],
         "steps": [
           {
             "title": "Upload",
@@ -149,8 +135,22 @@
             "title": "Weighted result",
             "detail": "Low scores give \"unknown\""
           }
+        ],
+        "highlights": [
+          {
+            "label": "Task",
+            "value": "5-Class Histopathology Classification",
+            "detail": "Research prototype, not clinically validated"
+          },
+          {
+            "label": "Architecture",
+            "value": "Multi-Model Ensemble Inference",
+            "detail": "MobileNetV2, DenseNet121 and an EfficientNetV2B0 + ResNet50 fusion"
+          }
         ]
-      }
+      },
+      "createdAt": "2026-08-29T07:00:09.435188Z",
+      "updatedAt": "2026-12-26T13:10:50.021931Z"
     },
     {
       "slug": "fish-disease",
@@ -175,9 +175,9 @@
         "source": "Kaggle"
       },
       "model": {
+        "details": "It knows six disease groups and healthy fish. A result below 75% confidence is shown as \"Unknown\", but a photo of something else can still get a class.",
         "framework": "TensorFlow",
-        "architecture": "Feature Fusion of ResNet50-EfficientNetV2-B0",
-        "details": "It knows six disease groups and healthy fish. A result below 75% confidence is shown as \"Unknown\", but a photo of something else can still get a class."
+        "architecture": "Feature Fusion of ResNet50-EfficientNetV2-B0"
       },
       "systemArchitecture": "User → Flask → Preprocess → TFLite Model → Prediction → Database → UI\n       ↓\n   Hugging Face (Model Download)",
       "metrics": null,
@@ -193,8 +193,6 @@
       ],
       "apiDocs": null,
       "resultsVisualization": null,
-      "createdAt": "2026-12-26T07:33:10",
-      "updatedAt": "2026-12-26T07:33:10",
       "role": "I trained the classification models for our IEEE ICCIT 2025 paper, as its second author. Later I built and deployed this web application around the model as a personal project.",
       "paperSlug": "fish-disease-detection",
       "card": {
@@ -211,7 +209,9 @@
             "detail": "TFLite inference with Cloudinary image pipeline"
           }
         ]
-      }
+      },
+      "createdAt": "2026-05-01T18:53:55.944089Z",
+      "updatedAt": "2026-12-26T10:36:28.910188Z"
     }
   ],
   "publications": [
@@ -223,7 +223,7 @@
       "type": "Conference",
       "year": 2026,
       "domain": "Climate and Socio-Economics",
-      "id": 11,
+      "id": 12,
       "doiUrl": "10.1109/PECCII70991.2026.11662031",
       "paperUrl": "https://doi.org/10.1109/PECCII70991.2026.11662031",
       "proofUrl": null,
@@ -623,6 +623,7 @@
       "paperUrl": "https://ieeexplore.ieee.org/abstract/document/11172196",
       "proofUrl": null,
       "eventPhotos": null,
+      "certificateUrl": null,
       "authors": [
         "Md. Mahmuduzzaman Ikbal",
         "D. M. Asadujjaman",
@@ -660,7 +661,6 @@
         "Ensemble learning effectively leveraged the strengths of multiple CNN architectures.",
         "Most classification errors occurred between visually similar numeral classes (৫ and ৬)."
       ],
-      "certificateUrl": null,
       "pages": "1-6",
       "proceedings": null,
       "homeOrder": null
@@ -908,7 +908,7 @@
         "Publications"
       ],
       "id": 1,
-      "publishedDate": "2026-05-01T18:53:56.522681"
+      "publishedDate": "2026-05-01T18:53:56.522681Z"
     }
   ]
 }
