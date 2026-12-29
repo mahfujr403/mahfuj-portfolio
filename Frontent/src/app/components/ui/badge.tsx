@@ -16,7 +16,7 @@ const badgeVariants = cva(
         outline:
           "border-border text-foreground [a&]:hover:bg-secondary/60 [a&]:hover:border-border-active",
         primary:
-          "border-primary/30 bg-primary/10 text-primary [a&]:hover:bg-primary/20",
+          "border-primary/30 bg-primary/5 text-primary [a&]:hover:bg-primary/10",
         emerald:
           "border-emerald-500/25 bg-emerald-500/10 text-emerald-400 [a&]:hover:bg-emerald-500/20",
         indigo:

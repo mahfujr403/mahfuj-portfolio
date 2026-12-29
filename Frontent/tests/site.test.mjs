@@ -2,10 +2,11 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { listPages, notFoundHtml, pageHtml } from "../scripts/page-html.mjs";
+import { listPages, notFoundHtml, pageHtml, renderPages, sitemapXml } from "../scripts/page-html.mjs";
 import { ownerPosition } from "../src/services/authors.ts";
 import { apaCitation, bibtexCitation } from "../src/services/citations.ts";
 import { sizedImage } from "../src/services/images.ts";
+import { safeHtml } from "../src/services/safeHtml.ts";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url));
 const content = JSON.parse(await read("src/data/content.json"));
@@ -40,7 +41,8 @@ test("claims without a source stay out", () => {
 });
 
 test("the sitemap lists every project and paper", async () => {
-  const sitemap = String(await read("public/sitemap.xml"));
+  const sitemap = sitemapXml(listPages(content));
+  assert.equal(sitemap.match(/<lastmod>20\d\d-\d\d-\d\d<\/lastmod>/g).length, listPages(content).length);
   for (const { slug } of content.projects) assert.ok(sitemap.includes(`/projects/${slug}<`), slug);
   for (const { slug } of content.publications) assert.ok(sitemap.includes(`/publications/${slug}<`), slug);
   assert.match(String(await read("public/robots.txt")), /Sitemap: https:\/\/.+\/sitemap\.xml/);
@@ -50,8 +52,23 @@ test("person data is valid and the preview picture has the stated size", async (
   const person = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
   assert.equal(person.name, content.profile.name);
   assert.equal(person.jobTitle, content.profile.tagline);
+  assert.equal(person.image, content.profile.profileImage);
   const picture = await read("public/images/social-preview.png");
   assert.deepEqual([picture.readUInt32BE(16), picture.readUInt32BE(20)], [1200, 630]);
+});
+
+// A lecturer at the same university has the same name. These links tell the two apart.
+test("the person data and the site name the same profiles", async () => {
+  const person = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  const orcid = "https://orcid.org/0009-0001-3674-7152";
+  assert.equal(person["@id"], `${person.url}#person`);
+  assert.equal(person.identifier.value, orcid);
+  const plain = (url) => url.replace("://www.", "://").replace(/&hl=en$/, "").replace(/\/$/, "");
+  const shown = content.profile.socialLinks.map(({ url }) => plain(url));
+  assert.ok(shown.includes(orcid));
+  assert.deepEqual(person.sameAs.map(plain).sort(), shown.sort());
+  const icons = String(await read("src/app/components/socialIcons.tsx"));
+  for (const { icon } of content.profile.socialLinks) assert.match(icons, new RegExp(`\\b${icon}:`), icon);
 });
 
 test("the OncoVision entry matches the app", async () => {
@@ -192,15 +209,59 @@ test("a certificate is shown with one paper only", () => {
 
 test("every page has its own title, text and address for link previews", () => {
   const pages = listPages(content);
-  assert.equal(pages.length, content.projects.length + content.publications.length + content.blogs.length + 1);
+  assert.equal(pages.length, content.projects.length + content.publications.length + content.blogs.length + 2);
+  const titles = pages.map((page) => pageHtml(html, page, content).match(/<title>([^<]+)<\/title>/)[1]);
+  assert.equal(new Set(titles).size, pages.length);
   for (const page of pages) {
-    const result = pageHtml(html, page);
-    assert.ok(page.title && page.text, page.path);
+    const result = pageHtml(html, page, content);
     assert.ok(result.includes(`<link rel="canonical" href="https://md-mahfujur-rahman.vercel.app${page.path}" />`), page.path);
     assert.ok(result.includes(`<meta property="og:url" content="https://md-mahfujur-rahman.vercel.app${page.path}" />`), page.path);
   }
   assert.match(notFoundHtml(html), /name="robots" content="noindex"/);
   assert.doesNotMatch(notFoundHtml(html), /rel="canonical"/);
+});
+
+test("titles and texts for search results have a good length", async () => {
+  const saved = JSON.parse(await read("src/data/page-meta.json"));
+  assert.deepEqual(Object.keys(saved).sort(), listPages(content).map(({ path }) => path).sort());
+  for (const [path, { title, description }] of Object.entries(saved)) {
+    assert.ok(title.length <= 60, `${path}: title has ${title.length} characters`);
+    assert.ok(description.length >= 110 && description.length <= 155, `${path}: text has ${description.length} characters`);
+  }
+  assert.ok(html.includes(`<title>${saved["/"].title}</title>`));
+  assert.ok(html.includes(`<meta name="description" content="${saved["/"].description}" />`));
+});
+
+test("every page can be read without JavaScript", async () => {
+  const pages = listPages(content);
+  const bodies = await renderPages(pages.map(({ path }) => path));
+  for (const page of pages) {
+    const body = bodies[page.path];
+    assert.equal(body.match(/<h1/g)?.length, 1, page.path);
+    assert.ok(body.includes('href="/publications"'), page.path);
+    assert.doesNotMatch(body, /<script|Loading…|animate-pulse/, page.path);
+  }
+  for (const { slug } of content.publications) assert.ok(bodies["/publications"].includes(`href="/publications/${slug}"`), slug);
+  assert.ok(bodies["/"].includes(content.projects[0].title));
+});
+
+test("structured data names the page and links to the owner", () => {
+  for (const page of listPages(content)) {
+    const { "@graph": graph } = JSON.parse(pageHtml(html, page, content).match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+    const [person, main] = graph;
+    assert.equal(person["@type"], "Person");
+    assert.ok(main.url.endsWith(page.path), page.path);
+    if (!page.paper) continue;
+    assert.equal(main.author.length, page.paper.authors.length);
+    // Two papers have a second author with the same name, who is someone else.
+    assert.equal(main.author.filter((author) => author["@id"] === person["@id"]).length, 1, page.path);
+    assert.match(main.sameAs, /^https:\/\/doi\.org\/10\./);
+  }
+});
+
+test("only known tags get into the built pages", () => {
+  assert.equal(safeHtml('<p class="a">Text <a href="/projects/x">link</a></p>'), '<p class="a">Text <a href="/projects/x">link</a></p>');
+  for (const bad of ["<script>x</script>", "<img src=x>", '<p onclick="x">', '<a href="javascript:x">', "<p"]) assert.throws(() => safeHtml(bad), bad);
 });
 
 test("unknown addresses are not answered with the home page", async () => {

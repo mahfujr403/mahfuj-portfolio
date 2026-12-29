@@ -25,6 +25,16 @@
         "url": "https://scholar.google.com/citations?user=ssuw-WEAAAAJ&hl=en",
         "icon": "googleScholar",
         "platform": "Google Scholar"
+      },
+      {
+        "url": "https://www.researchgate.net/profile/Md-Mahfujur-Rahman-16",
+        "icon": "researchgate",
+        "platform": "ResearchGate"
+      },
+      {
+        "url": "https://orcid.org/0009-0001-3674-7152",
+        "icon": "orcid",
+        "platform": "ORCID"
       }
     ],
     "contactCta": "Hiring for an ML, computer vision or applied AI role? Email me the job description. I will reply with the project that fits it best."
@@ -131,7 +141,8 @@
       },
       "model": {
         "framework": "TensorFlow",
-        "architecture": "Feature Fusion of ResNet50-EfficientNetV2-B0"
+        "architecture": "Feature Fusion of ResNet50-EfficientNetV2-B0",
+        "details": "It knows six disease groups and healthy fish. A result below 75% confidence is shown as \"Unknown\", but a photo of something else can still get a class."
       },
       "systemArchitecture": "User → Flask → Preprocess → TFLite Model → Prediction → Database → UI\n       ↓\n   Hugging Face (Model Download)",
       "metrics": null,
@@ -317,7 +328,7 @@
       "keyResults": [
         "Informer outperformed LightGBM and the naïve baseline across all forecasting horizons."
       ],
-      "tldr": "Applied transformer models to forecast global food prices with superior accuracy over traditional methods.",
+      "tldr": "Applies the Informer transformer model to global food prices and compares it with LightGBM and a naïve baseline.",
       "resultsVisualization": null,
       "deployment": null,
       "challenges": [
@@ -326,7 +337,7 @@
         "Forecasting under volatile market conditions."
       ],
       "insights": [
-        "Informer consistently outperformed traditional forecasting models.",
+        "At every forecasting horizon, Informer was ahead of LightGBM and the naïve baseline.",
         "Robust preprocessing significantly improved forecasting reliability.",
         "Transformer models effectively captured long-term market trends."
       ]

@@ -1,4 +1,3 @@
-import DOMPurify from "dompurify";
 import { useParams, Link } from "react-router";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
@@ -10,6 +9,7 @@ import ResultsCharts, { drawableCharts } from "../components/ResultsCharts";
 import { ownerPosition } from "../../services/authors";
 import { usePublicationDetail } from "../hooks/usePublications";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { safeHtml } from "../../services/safeHtml";
 import projectPapers from "../../data/project-papers.json";
 
 export default function PublicationDetailPage() {
@@ -17,7 +17,7 @@ export default function PublicationDetailPage() {
   const { publication, previousPublication, nextPublication, loading, error } = usePublicationDetail(slug);
 
   usePageMeta(
-    publication?.title ? `${publication.title} | Md. Mahfujur Rahman` : "Publication | Md. Mahfujur Rahman",
+    publication?.title ?? "Publication",
     publication?.tldr || publication?.contributionSummary,
     { hidden: !publication && !loading },
   );
@@ -155,7 +155,7 @@ export default function PublicationDetailPage() {
                   href={publication.paperUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 text-sm font-semibold transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 text-sm font-semibold transition-all"
                 >
                   <ExternalLink size={16} />
                   <span>Read Paper</span>
@@ -199,7 +199,7 @@ export default function PublicationDetailPage() {
                     key={photo}
                     src={photo}
                     title="Conference photo"
-                    alt={`Conference photo ${idx + 1} of ${eventPhotos.length}`}
+                    alt={`Photo ${idx + 1} of ${eventPhotos.length} from the ${publication.venue}`}
                   />
                 ))}
                 {publication.certificateUrl && (
@@ -368,7 +368,7 @@ export default function PublicationDetailPage() {
                     <div
                       className="text-muted-foreground text-sm leading-relaxed"
                       dangerouslySetInnerHTML={{
-                        __html: DOMPurify.sanitize(publication.deployment),
+                        __html: safeHtml(publication.deployment),
                       }}
                     />
                   </CardContent>

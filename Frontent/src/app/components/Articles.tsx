@@ -3,19 +3,8 @@ import { Link } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { fetchArticles } from "../../services/articlesApi";
 
-function formatDate(dateStr?: string) {
-  if (!dateStr) return "";
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${year}.${month}.${day}`;
-  } catch {
-    return dateStr;
-  }
-}
+/** "2026.05.01". The day comes from the saved date, so every time zone shows the same. */
+const formatDate = (date?: string) => (date ?? "").slice(0, 10).replaceAll("-", ".");
 
 export default function Articles({ articles: propArticles }: { articles?: any[] }) {
   const { data: hookList = [], isLoading: loading } = useQuery({

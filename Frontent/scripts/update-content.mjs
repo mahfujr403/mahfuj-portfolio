@@ -3,10 +3,10 @@
 //
 // Run it after changing texts in the database, then build and publish:
 //   npm run update-content
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+import { listPages } from "./page-html.mjs";
 
 const server = process.argv[2] ?? "https://mahfuj-portfolio.onrender.com";
-const site = "https://md-mahfujur-rahman.vercel.app";
 
 async function get(path) {
   const answer = await fetch(`${server}/api/v1/${path}`);
@@ -35,21 +35,23 @@ const content = {
   experience: experience.data,
   blogs: blogs.map(({ content: _text, ...summary }) => summary),
 };
-const pages = [
-  "/",
-  ...projects.map((item) => `/projects/${item.slug}`),
-  "/publications",
-  ...publications.map((item) => `/publications/${item.slug}`),
-  ...blogs.map((item) => `/blog/${item.slug}`),
-];
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((page) => `  <url><loc>${site}${page}</loc></url>`).join("\n")}
-</urlset>
-`;
-
 const root = new URL("../", import.meta.url);
+const readJson = async (file) => JSON.parse(await readFile(new URL(file, root), "utf8"));
+
+// Pages with a changed text get today's date in the sitemap.
+const itemOf = (page) => JSON.stringify(page.project ?? page.paper ?? page.blog);
+const before = new Map(listPages(await readJson("src/data/content.json")).map((page) => [page.path, itemOf(page)]));
+const oldArticles = await readJson("src/data/articles.json");
+const meta = await readJson("src/data/page-meta.json");
+const pages = listPages(content);
+const isSame = (page) => before.get(page.path) === itemOf(page)
+  && (!page.blog || oldArticles[page.blog.slug]?.content === Object.fromEntries(articles)[page.blog.slug].content);
+for (const page of pages) {
+  if (meta[page.path] && !isSame(page)) meta[page.path].updated = new Date().toISOString().slice(0, 10);
+}
+
 await writeFile(new URL("src/data/content.json", root), JSON.stringify(content, null, 2) + "\n");
 await writeFile(new URL("src/data/articles.json", root), JSON.stringify(Object.fromEntries(articles), null, 2) + "\n");
-await writeFile(new URL("public/sitemap.xml", root), sitemap);
+await writeFile(new URL("src/data/page-meta.json", root), JSON.stringify(meta, null, 2) + "\n");
 console.log(`Saved ${projects.length} projects, ${publications.length} papers and ${pages.length} addresses.`);
+for (const { path } of pages) if (!meta[path]) console.log(`Add a short title and text for ${path} to src/data/page-meta.json.`);

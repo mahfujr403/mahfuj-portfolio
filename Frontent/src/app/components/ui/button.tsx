@@ -21,7 +21,7 @@ const buttonVariants = cva(
           "text-muted-foreground hover:bg-secondary/50 hover:text-foreground active:scale-[0.99]",
         link: "text-muted-foreground underline-offset-4 hover:underline hover:text-primary transition-colors",
         cyanGhost:
-          "bg-primary/10 text-primary border border-primary/25 hover:bg-primary/20 active:scale-[0.99]",
+          "bg-primary/5 text-primary border border-primary/25 hover:bg-primary/10 active:scale-[0.99]",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

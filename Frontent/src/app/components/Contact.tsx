@@ -1,10 +1,11 @@
-import { Mail, Phone, Linkedin, Github, Send, MapPin, GraduationCap, ArrowUpRight, CircleAlert, CircleCheck } from "lucide-react";
+import { Mail, Phone, Send, MapPin, ArrowUpRight, CircleAlert, CircleCheck } from "lucide-react";
 import { useState } from "react";
 import { useProfile } from "../hooks/useProfile";
 import { submitContact } from "../../services/contactApi";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
+import { socialIcons } from "./socialIcons";
 
 export default function Contact({ profile: propProfile }: { profile?: any }) {
   const { data: hookProfile } = useProfile();
@@ -34,20 +35,6 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
   };
 
   const emailInstead = `mailto:${profile.email || "mahfujr403@gmail.com"}?subject=${encodeURIComponent(contactForm.subject)}&body=${encodeURIComponent(contactForm.message)}`;
-
-  const getSocialIcon = (platform: string) => {
-    switch (platform.toLowerCase()) {
-      case "github":
-        return Github;
-      case "linkedin":
-        return Linkedin;
-      case "google scholar":
-      case "scholar":
-        return GraduationCap;
-      default:
-        return ArrowUpRight;
-    }
-  };
 
   return (
     <section id="contact" className="py-20 lg:py-28 relative">
@@ -142,7 +129,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
 
                   <div className="flex flex-wrap gap-2 sm:gap-2.5">
                     {profile.socialLinks.map((social: any) => {
-                      const Icon = getSocialIcon(social.platform);
+                      const Icon = socialIcons[social.icon] ?? ArrowUpRight;
                       const platformLabel = social.platform?.toLowerCase() === "google scholar" ? "Scholar" : social.platform;
                       return (
                         <a
@@ -150,7 +137,7 @@ export default function Contact({ profile: propProfile }: { profile?: any }) {
                           href={social.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-border bg-card hover:bg-secondary hover:border-border-active text-xs font-medium text-foreground/90 hover:text-primary transition-colors flex-1 min-w-[95px]"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-border bg-card hover:bg-secondary hover:border-border-active text-xs font-medium text-foreground/90 hover:text-primary transition-colors grow min-w-[95px]"
                         >
                           <Icon size={14} className="text-muted-foreground shrink-0" />
                           <span>{platformLabel}</span>

@@ -1,0 +1,77 @@
+{
+  "/": {
+    "title": "Md. Mahfujur Rahman | Machine Learning Engineer",
+    "description": "Machine Learning Engineer in Bangladesh. Live computer vision projects built with Python, TensorFlow and FastAPI, and 10 peer-reviewed conference papers.",
+    "updated": "2026-12-29"
+  },
+  "/projects/oncovision-ai": {
+    "title": "OncoVision AI: Lung and Colon Histopathology Classifier",
+    "description": "Web app that classifies lung and colon histopathology images with an ensemble of deep learning models. Research prototype, not clinically validated.",
+    "updated": "2026-12-29"
+  },
+  "/projects/fish-disease": {
+    "title": "Fish Disease Classifier Web App | Md. Mahfujur Rahman",
+    "description": "Flask web app that sorts freshwater fish photos into seven classes with a TensorFlow Lite model. A demo with public code, not tested on farms.",
+    "updated": "2026-12-29"
+  },
+  "/publications": {
+    "title": "Machine Learning Papers | Md. Mahfujur Rahman",
+    "description": "10 peer-reviewed conference papers on computer vision, medical imaging, Bangla digits and forecasting, with authors, DOI links and citations.",
+    "updated": "2026-12-29"
+  },
+  "/publications/geopolitical-instability-peccii": {
+    "title": "Predicting Geopolitical Instability | Md. Mahfujur Rahman",
+    "description": "Compares machine learning methods that predict geopolitical instability from ENSO climate anomalies and socio-economic data. IEEE PECCII 2026.",
+    "updated": "2026-12-29"
+  },
+  "/publications/face-recognition": {
+    "title": "Face Recognition with Ensemble CNNs | Md. Mahfujur Rahman",
+    "description": "An ensemble of deep learning models for face recognition under low light, occlusion and changing pose. Springer conference paper with DOI, 2026.",
+    "updated": "2026-12-29"
+  },
+  "/publications/lung-colon-cancer-bim": {
+    "title": "Lung and Colon Cancer Histopathology | Md. Mahfujur Rahman",
+    "description": "Compares DenseNet169, DenseNet201 and ResNet152V2 for classifying lung and colon tissue images. Springer conference paper with DOI, 2026.",
+    "updated": "2026-12-29"
+  },
+  "/publications/food-prices": {
+    "title": "Food Price Forecasting with Informer | Md. Mahfujur Rahman",
+    "description": "Forecasts food prices from World Food Programme data with the Informer model, compared with LightGBM and a naive baseline. IEEE QPAIN 2026.",
+    "updated": "2026-12-29"
+  },
+  "/publications/mango-weather-impact-rajshahi": {
+    "title": "Weather Trends for Mango in Rajshahi | Md. Mahfujur Rahman",
+    "description": "Trends, anomalies and forecasts from daily weather data of 2012 to 2023, and what they mean for growing mango in Rajshahi. IEEE QPAIN 2026.",
+    "updated": "2026-12-29"
+  },
+  "/publications/ocr-icdsa": {
+    "title": "Bangla Handwritten Numeral Dataset | Md. Mahfujur Rahman",
+    "description": "A new dataset of nearly 6,000 handwritten Bangla numerals, and an ensemble compared with single deep learning models. Springer, ICDSA, 2026.",
+    "updated": "2026-12-29"
+  },
+  "/publications/fish-disease-detection": {
+    "title": "Fish Disease Detection from Photos | Md. Mahfujur Rahman",
+    "description": "Compares deep learning models that classify freshwater fish diseases from photos. IEEE ICCIT 2025 paper with a related demo web application.",
+    "updated": "2026-12-29"
+  },
+  "/publications/colon-lung-cancer-iccit": {
+    "title": "Colon and Lung Cancer Feature Fusion | Md. Mahfujur Rahman",
+    "description": "Combines features of EfficientNetV2 and ResNet50 to classify lung and colon tissue images of the LC25000 dataset. IEEE ICCIT 2025, first author.",
+    "updated": "2026-12-29"
+  },
+  "/publications/ocr-qpain": {
+    "title": "Bangla Handwritten Digit Recognition | Md. Mahfujur Rahman",
+    "description": "Compares CNN models and an ensemble for recognizing handwritten Bangla digits on the NumtaDB dataset. IEEE QPAIN 2025 paper with DOI link.",
+    "updated": "2026-12-29"
+  },
+  "/publications/braintumor-qpain": {
+    "title": "Brain Tumor MRI Classification | Md. Mahfujur Rahman",
+    "description": "A ResNet50 model, fine-tuned with transfer learning, that classifies brain tumor types in MRI scans. IEEE QPAIN 2025 paper with DOI link.",
+    "updated": "2026-12-29"
+  },
+  "/blog/abc-of-research-journey": {
+    "title": "My Research Journey | Md. Mahfujur Rahman",
+    "description": "How I went from thinking research was out of my reach to publishing my first paper: building a dataset, failed experiments and what I learned.",
+    "updated": "2026-12-29"
+  }
+}

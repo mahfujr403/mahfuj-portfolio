@@ -1,11 +1,11 @@
-import { RouterProvider } from "react-router";
+import type { ReactNode } from "react";
 import { Toaster } from "./components/ui/sonner";
-import { router } from "./routes";
 
-export default function App() {
+/** The browser and the build give their own router as children. */
+export default function App({ children }: { children: ReactNode }) {
   return (
     <>
-      <RouterProvider router={router} />
+      {children}
       <Toaster />
     </>
   );

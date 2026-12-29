@@ -13,7 +13,7 @@ export default function ProjectDetailPage() {
   const { project, loading, error } = useProjectDetail(slug);
 
   usePageMeta(
-    project?.title ? `${project.title} | Md. Mahfujur Rahman` : "Project | Md. Mahfujur Rahman",
+    project?.title ?? "Project",
     project?.summary,
     { hidden: !project && !loading },
   );
@@ -104,6 +104,9 @@ export default function ProjectDetailPage() {
             <img
               src={project.imageUrl}
               alt={project.title}
+              width={1280}
+              height={512}
+              {...{ fetchpriority: "high" /* React 18 knows only this spelling */ }}
               decoding="async"
               onError={(e) => {
                 (e.currentTarget.parentElement as HTMLElement | null)?.style.setProperty('display', 'none');
@@ -117,7 +120,7 @@ export default function ProjectDetailPage() {
         <div className="bg-card border border-border rounded-lg p-6 sm:p-8 mb-8 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-6">
             <div className="flex-1 min-w-0">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-xs font-mono text-primary mb-3">
+              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-md bg-primary/5 border border-primary/20 text-xs font-mono text-primary mb-3">
                 <Cpu size={12} />
                 <span>Project</span>
               </div>
@@ -149,7 +152,7 @@ export default function ProjectDetailPage() {
                     href={project.liveDemoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 text-sm font-semibold transition-all"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 text-sm font-semibold transition-all"
                   >
                     <ExternalLink size={16} />
                     <span>Live demo</span>

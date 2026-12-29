@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import type { RouteObject } from "react-router";
 import { lazy, Suspense, type ComponentType } from "react";
 import RootLayout from "./layouts/RootLayout";
 
@@ -26,7 +26,7 @@ function withSuspense(Component: ComponentType) {
   );
 }
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   {
     path: "/",
     Component: RootLayout,
@@ -39,4 +39,4 @@ export const router = createBrowserRouter([
       { path: "*", element: withSuspense(NotFoundPage) },
     ],
   },
-]);
+];

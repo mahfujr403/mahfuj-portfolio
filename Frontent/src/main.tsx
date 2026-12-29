@@ -1,6 +1,8 @@
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { createBrowserRouter, RouterProvider } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import App from "./app/App.tsx";
+import { routes } from "./app/routes";
 import { fillFromSavedContent } from "./services/savedContent";
 import "./styles/index.css";
 
@@ -20,8 +22,16 @@ const queryClient = new QueryClient({
 
 fillFromSavedContent(queryClient);
 
-createRoot(document.getElementById("root")!).render(
+const root = document.getElementById("root")!;
+const app = (
   <QueryClientProvider client={queryClient}>
-    <App />
-  </QueryClientProvider>,
+    <App>
+      <RouterProvider router={createBrowserRouter(routes)} />
+    </App>
+  </QueryClientProvider>
 );
+
+// The page is already in the HTML (entry-server.tsx) and React takes it over. It is drawn
+// anew where the HTML is empty, and for a list of papers that the address filters or sorts.
+if (root.hasChildNodes() && !/[?&](q|topic|sort)=/.test(window.location.search)) hydrateRoot(root, app);
+else createRoot(root).render(app);

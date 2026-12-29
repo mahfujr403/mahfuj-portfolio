@@ -1,18 +1,10 @@
-import { Github, Linkedin, Mail, Phone, FileText, ArrowRight, GraduationCap } from "lucide-react";
+import { Mail, FileText, ArrowRight } from "lucide-react";
 import { useProfile } from "../hooks/useProfile";
 import { sizedImage } from "../../services/images";
 import { useSectionLinks } from "../navigation";
+import { socialIcons } from "./socialIcons";
 
 export default function Hero({ profile: propProfile }: { profile?: any }) {
-  const socialIcons = {
-    github: Github,
-    linkedin: Linkedin,
-    mail: Mail,
-    phone: Phone,
-    googleScholar: GraduationCap,
-    scholar: GraduationCap,
-  };
-
   const { openSection } = useSectionLinks();
   const { data: hookProfile } = useProfile();
   const profile = propProfile ?? hookProfile ?? { socialLinks: [] };
@@ -91,7 +83,7 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
             {/* Social Links: Clean restrained icon links with accessible labels */}
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5" aria-label="Professional and Academic Profiles">
               {(profile.socialLinks ?? []).map((social: any) => {
-                const Icon = socialIcons[social.icon as keyof typeof socialIcons];
+                const Icon = socialIcons[social.icon];
                 return Icon ? (
                   <a
                     key={social.platform}
@@ -118,6 +110,7 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
                 width={360}
                 height={450}
                 loading="eager"
+                {...{ fetchpriority: "high" /* React 18 knows only this spelling */ }}
                 decoding="async"
                 className="w-full h-full object-cover"
               />

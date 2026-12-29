@@ -16,10 +16,7 @@ export default function AllPublicationsPage() {
   const [sortBy, setSortBy] = useState(SORTS.find((sort) => sort === address.get("sort")) ?? SORTS[0]);
   const { data: publications, loading } = usePublications(200, 0);
 
-  usePageMeta(
-    "Publications | Md. Mahfujur Rahman",
-    "10 peer-reviewed conference papers on computer vision, medical imaging, Bangla digits and forecasting, with authors and DOI links.",
-  );
+  usePageMeta("Publications");
 
   const domains = useMemo(() => {
     const uniqueDomains = Array.from(new Set(publications.map((p) => p.domain).filter(Boolean)));

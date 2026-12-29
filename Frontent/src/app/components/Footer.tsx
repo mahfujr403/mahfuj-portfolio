@@ -1,11 +1,16 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Github, Linkedin, Mail, Phone, ArrowUp, GraduationCap } from "lucide-react";
+import { Mail, Phone, ArrowUp } from "lucide-react";
 import { useProfile } from "../hooks/useProfile";
 import { scrollToTop, useSectionLinks } from "../navigation";
+import { socialIcons } from "./socialIcons";
 
 export default function Footer() {
   const { data: profile = { socialLinks: [] } } = useProfile();
   const { openTop, openSection } = useSectionLinks();
+  // The page may have been built in an earlier year.
+  const [year, setYear] = useState<number>();
+  useEffect(() => setYear(new Date().getFullYear()), []);
 
   const otherLinks = [
     { label: "Home", href: "/" },
@@ -24,15 +29,6 @@ export default function Footer() {
     e.preventDefault();
     if (href === "/") openTop();
     else openSection(href.slice(2));
-  };
-
-  const socialIcons = {
-    github: Github,
-    linkedin: Linkedin,
-    mail: Mail,
-    phone: Phone,
-    googleScholar: GraduationCap,
-    scholar: GraduationCap,
   };
 
   return (
@@ -116,7 +112,7 @@ export default function Footer() {
             </h2>
             <div className="flex flex-wrap gap-2">
               {(profile.socialLinks ?? []).map((social: any) => {
-                const Icon = socialIcons[social.icon as keyof typeof socialIcons];
+                const Icon = socialIcons[social.icon];
                 return Icon ? (
                   <a
                     key={social.platform}
@@ -137,7 +133,7 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <p className="text-muted-foreground text-xs font-mono">
-            &copy; {new Date().getFullYear()} {profile.name || "Md. Mahfujur Rahman"}. All rights reserved.
+            &copy; {year} {profile.name || "Md. Mahfujur Rahman"}. All rights reserved.
           </p>
 
           <button

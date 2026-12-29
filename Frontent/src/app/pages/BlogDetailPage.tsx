@@ -1,22 +1,18 @@
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
-import DOMPurify from "dompurify";
 import { ArrowLeft } from "lucide-react";
 import savedArticles from "../../data/articles.json";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { fetchBlogBySlug, fetchCommentsByBlogId } from "../../services/blogApi";
 import { sizedImage } from "../../services/images";
+import { safeHtml } from "../../services/safeHtml";
 import type { Blog, Comment } from "../../types/blog";
 import { usePageMeta } from "../hooks/usePageMeta";
 
+/** "May 1, 2026". The day comes from the saved date, so every time zone shows the same. */
 function formatDate(date: string) {
-  return new Date(date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-}
-
-/** The site styles the article, so its own styles are left out. */
-function cleanHtml(html: string) {
-  return DOMPurify.sanitize(html, { FORBID_TAGS: ["style"], FORBID_ATTR: ["style"] });
+  return new Date(date.slice(0, 10)).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 }
 
 function CommentText({ comment }: { comment: Comment }) {
@@ -52,7 +48,7 @@ export default function BlogDetailPage() {
   const isMissing = !blog && String(error).includes("404");
 
   usePageMeta(
-    blog ? `${blog.title} | Md. Mahfujur Rahman` : "Article | Md. Mahfujur Rahman",
+    blog?.title ?? "Article",
     blog?.summary,
     { hidden: isMissing },
   );
@@ -124,7 +120,7 @@ export default function BlogDetailPage() {
             />
           )}
 
-          <div className="article text-base" dangerouslySetInnerHTML={{ __html: cleanHtml(blog.content || "") }} />
+          <div className="article text-base" dangerouslySetInnerHTML={{ __html: safeHtml(blog.content || "") }} />
         </article>
 
         {comments && comments.length > 0 && (

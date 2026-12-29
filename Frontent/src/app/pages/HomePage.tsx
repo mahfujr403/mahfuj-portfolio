@@ -12,10 +12,6 @@ import { usePageMeta } from "../hooks/usePageMeta";
 import { moveFocusTo, scrollBehavior } from "../navigation";
 import type { LayoutContext } from "../layouts/RootLayout";
 
-// The same text as in index.html.
-const HOME_DESCRIPTION =
-  "Machine Learning Engineer in Bangladesh. Live computer vision projects built with Python, TensorFlow and FastAPI, and 10 peer-reviewed conference papers.";
-
 export default function HomePage() {
   const location = useLocation();
   const { isFirstPage } = useOutletContext<LayoutContext>();
@@ -23,7 +19,7 @@ export default function HomePage() {
   const isReturning = useNavigationType() === "POP" && !isFirstPage;
   const containerRef = useRef<HTMLDivElement>(null);
 
-  usePageMeta("Md. Mahfujur Rahman | Machine Learning Engineer", HOME_DESCRIPTION);
+  usePageMeta("Md. Mahfujur Rahman");
 
   useEffect(() => {
     document.documentElement.style.scrollBehavior = "";
