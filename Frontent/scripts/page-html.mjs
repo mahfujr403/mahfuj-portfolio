@@ -8,23 +8,13 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { createServer } from "vite";
 import { OWNER, pageMeta, SITE } from "../src/services/pageMeta.ts";
+import { listPages } from "./pages.mjs";
 import { structuredData } from "./structured-data.mjs";
 
 const PERSON = /<script type="application\/ld\+json">([\s\S]+?)<\/script>/;
 const EMPTY_PAGE = '<div id="root"></div>';
 
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-/** heading and summary are what the page itself shows. pageMeta makes the texts for search results. */
-export function listPages({ projects, publications, blogs }) {
-  return [
-    { path: "/", heading: OWNER },
-    ...projects.map((item) => ({ path: `/projects/${item.slug}`, heading: item.title, summary: item.summary, image: item.imageUrl, project: item })),
-    { path: "/publications", heading: "Publications" },
-    ...publications.map((item) => ({ path: `/publications/${item.slug}`, heading: item.title, summary: item.tldr, paper: item })),
-    ...blogs.map((item) => ({ path: `/blog/${item.slug}`, heading: item.title, summary: item.summary, image: item.imageUrl, blog: item })),
-  ];
-}
 
 function replaceOnce(html, pattern, value) {
   if (!html.match(pattern)) throw new Error(`index.html has no ${pattern}`);

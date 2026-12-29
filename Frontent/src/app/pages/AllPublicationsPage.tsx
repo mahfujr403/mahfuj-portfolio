@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Search, Filter, ArrowLeft } from "lucide-react";
 import { usePublications } from "../hooks/usePublications";
 import { usePageMeta } from "../hooks/usePageMeta";
+import { papersKind } from "../../services/facts";
 
 const SORTS = ["year-desc", "year-asc", "title"];
 
@@ -85,7 +86,7 @@ export default function AllPublicationsPage() {
             Publications
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground max-w-3xl leading-relaxed">
-            Peer-reviewed conference papers, with authors in the published order.
+            {`${papersKind(publications)}, with authors in the published order.`}
           </p>
         </div>
 

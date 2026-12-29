@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
+import { isNotFound } from "../../services/apiClient";
 import savedArticles from "../../data/articles.json";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
@@ -33,19 +34,21 @@ function CommentText({ comment }: { comment: Comment }) {
 export default function BlogDetailPage() {
   const { slug = "" } = useParams();
   // The saved article shows at once. The server's newer text replaces it.
-  const { data: blog, error, isLoading, refetch } = useQuery({
+  const { data, error, isLoading, refetch } = useQuery({
     queryKey: ["blog", slug],
     queryFn: () => fetchBlogBySlug(slug),
     initialData: (savedArticles as Record<string, unknown>)[slug] as Blog | undefined,
     initialDataUpdatedAt: 0,
   });
+  // A saved copy must not outlive an article that was deleted.
+  const isMissing = isNotFound(error);
+  const blog = isMissing ? undefined : data;
   // Older comments only. Visitors cannot post until the owner can approve comments first.
   const { data: comments } = useQuery({
     queryKey: ["blog-comments", blog?.id],
     queryFn: () => fetchCommentsByBlogId(blog!.id),
     enabled: Boolean(blog),
   });
-  const isMissing = !blog && String(error).includes("404");
 
   usePageMeta(
     blog?.title ?? "Article",

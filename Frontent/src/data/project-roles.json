@@ -1,4 +1,0 @@
-{
-  "oncovision-ai": "I trained the classification models for our IEEE ICCIT 2025 paper, as its first author. Later I built this application around them as a personal project: backend, frontend, tests and deployment.",
-  "fish-disease": "I trained the classification models for our IEEE ICCIT 2025 paper, as its second author. Later I built and deployed this web application around the model as a personal project."
-}

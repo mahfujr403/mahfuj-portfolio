@@ -4,6 +4,8 @@ import { Github, ExternalLink, ArrowRight } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { useQueryClient } from "@tanstack/react-query";
 import { getProjectBySlug } from "../../services/projectsApi";
+import { cardTexts } from "../../services/facts";
+import { sizedImage } from "../../services/images";
 
 interface ProjectCardProps {
   project: any;
@@ -11,84 +13,11 @@ interface ProjectCardProps {
   orientation?: "horizontal" | "vertical";
 }
 
-interface ProjectDescriptor {
-  label: string;
-  value: string;
-  detail?: string;
-}
-
-function getProjectEngineeringDescriptors(project: any): {
-  badgeDescriptor: string;
-  highlights: ProjectDescriptor[];
-  steps?: { title: string; detail: string }[];
-} {
-  const slug = (project?.slug || "").toLowerCase();
-
-  if (slug === "oncovision-ai" || project?.tag === "featured") {
-    return {
-      badgeDescriptor: "Multi-Model Ensemble",
-      highlights: [
-        {
-          label: "Task",
-          value: "5-Class Histopathology Classification",
-          detail: "Research prototype, not clinically validated",
-        },
-        {
-          label: "Architecture",
-          value: "Multi-Model Ensemble Inference",
-          detail: "MobileNetV2, DenseNet121 and an EfficientNetV2B0 + ResNet50 fusion",
-        },
-      ],
-      steps: [
-        { title: "Upload", detail: "JPEG, PNG or TIFF, up to 10 MB" },
-        { title: "Tissue check", detail: "Refuses images unlike stained tissue" },
-        { title: "Models", detail: "Each one scores the five classes" },
-        { title: "Weighted result", detail: "Low scores give \"unknown\"" },
-      ],
-    };
-  }
-
-  if (slug === "fish-disease" || slug.includes("fish")) {
-    return {
-      badgeDescriptor: "Feature Fusion · TFLite",
-      highlights: [
-        {
-          label: "Task",
-          value: "Multi-Class Fish Disease Classification",
-          detail: "Seven classes, from fish photos",
-        },
-        {
-          label: "Architecture",
-          value: "ResNet50 + EfficientNetV2-B0 Fusion",
-          detail: "TFLite inference with Cloudinary image pipeline",
-        },
-      ],
-    };
-  }
-
-  const fallbackArch = project?.model?.architecture || project?.architecture || "Deep Learning Architecture";
-  const fallbackFocus = project?.tag ? `${project.tag} Platform` : "Applied Machine Learning";
-
-  return {
-    badgeDescriptor: typeof fallbackArch === "string" ? fallbackArch.split(" ")[0] : "System",
-    highlights: [
-      {
-        label: "Task",
-        value: fallbackFocus,
-      },
-      {
-        label: "Architecture",
-        value: typeof fallbackArch === "string" ? fallbackArch : "Web application",
-      },
-    ],
-  };
-}
-
 export default function ProjectCard({ project, featured = false, orientation = "vertical" }: ProjectCardProps) {
   const queryClient = useQueryClient();
-  const isFeatured = featured || project.tag === "featured";
+  const isFeatured = featured;
   const techList: string[] = project.techStack ?? [];
-  const descriptors = getProjectEngineeringDescriptors(project);
+  const { badge, highlights, steps } = cardTexts(project);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
@@ -152,11 +81,8 @@ export default function ProjectCard({ project, featured = false, orientation = "
     }
   };
 
-  const getTagLabel = () => {
-    if (isFeatured) return "Featured";
-    if (project.tag && project.tag !== "Other" && project.tag !== "other") return project.tag;
-    return "Deep Learning";
-  };
+  // "featured" and "other" only sort the projects. Any other tag is shown.
+  const tagLabel = /^(featured|other)$/i.test(project.tag ?? "other") ? "" : project.tag;
 
   // 1. Featured Architectural Composition (Wide editorial format)
   if (isFeatured) {
@@ -172,7 +98,7 @@ export default function ProjectCard({ project, featured = false, orientation = "
             className="relative w-full aspect-[16/9] sm:aspect-[21/9] lg:aspect-[2.5/1] overflow-hidden bg-input-background border-b border-border/80 block group/img focus-visible:-outline-offset-4"
           >
             <img
-              src={project.imageUrl}
+              src={sizedImage(project.imageUrl, 1280)}
               alt={project.title}
               width={1280}
               height={512}
@@ -189,9 +115,11 @@ export default function ProjectCard({ project, featured = false, orientation = "
             </div>
 
             {/* High-Value Architecture Badge (Replacing accuracy percentage) */}
-            <div className="absolute top-4 right-4 z-10 hidden sm:inline-flex items-center px-2.5 py-1 rounded-sm text-xs font-mono bg-background/90 border border-border text-foreground/90 font-medium select-none">
-              <span>{descriptors.badgeDescriptor}</span>
-            </div>
+            {badge && (
+              <div className="absolute top-4 right-4 z-10 hidden sm:inline-flex items-center px-2.5 py-1 rounded-sm text-xs font-mono bg-background/90 border border-border text-foreground/90 font-medium select-none">
+                <span>{badge}</span>
+              </div>
+            )}
           </Link>
         )}
 
@@ -214,7 +142,7 @@ export default function ProjectCard({ project, featured = false, orientation = "
               </p>
 
               <dl className="mt-5 sm:mt-6 grid grid-cols-2 gap-4 sm:gap-6">
-                {descriptors.highlights.map((item) => (
+                {highlights.map((item) => (
                   <div key={item.label}>
                     <dt className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">
                       {item.label}
@@ -278,11 +206,11 @@ export default function ProjectCard({ project, featured = false, orientation = "
           </div>
 
           {/* Row 2: how it works, as a slim timeline. Left out on phones to keep the card short */}
-          {descriptors.steps && (
-            <ol aria-label="From image to answer" className="hidden md:grid grid-cols-4">
-              {descriptors.steps.map((step, index) => (
+          {steps.length > 0 && (
+            <ol aria-label="From image to answer" className="hidden md:grid" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+              {steps.map((step, index) => (
                 <li key={step.title} className="relative pr-5">
-                  {index < descriptors.steps!.length - 1 && (
+                  {index < steps.length - 1 && (
                     <span aria-hidden="true" className="absolute left-0 right-0 top-[5px] h-px bg-border-active" />
                   )}
                   <span
@@ -360,7 +288,7 @@ export default function ProjectCard({ project, featured = false, orientation = "
           }
         >
           <img
-            src={project.imageUrl}
+            src={sizedImage(project.imageUrl, 900)}
             alt={project.title}
             width={640}
             height={400}
@@ -370,16 +298,20 @@ export default function ProjectCard({ project, featured = false, orientation = "
           />
 
           {/* System Tag */}
-          <div className="absolute top-3 left-3 z-10">
-            <div className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-mono bg-background/90 border border-border text-muted-foreground font-medium select-none">
-              <span>{getTagLabel()}</span>
+          {tagLabel && (
+            <div className="absolute top-3 left-3 z-10">
+              <div className="inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-mono bg-background/90 border border-border text-muted-foreground font-medium select-none">
+                <span>{tagLabel}</span>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Architecture Descriptor Badge (Replacing accuracy percentage) */}
-          <div className="absolute top-3 right-3 z-10 hidden sm:inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-mono bg-background/90 border border-border text-foreground/90 font-medium select-none">
-            <span>{descriptors.badgeDescriptor}</span>
-          </div>
+          {badge && (
+            <div className="absolute top-3 right-3 z-10 hidden sm:inline-flex items-center px-2 py-0.5 rounded-sm text-xs font-mono bg-background/90 border border-border text-foreground/90 font-medium select-none">
+              <span>{badge}</span>
+            </div>
+          )}
         </Link>
       )}
 
@@ -404,8 +336,8 @@ export default function ProjectCard({ project, featured = false, orientation = "
 
         <div>
           {/* High-Value Engineering Highlights */}
-          <div className="mb-4 pt-3 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
-            {descriptors.highlights.map((item) => (
+          <div className={`mb-4 pt-3 border-t border-border/60 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left ${highlights.length === 0 ? "hidden" : ""}`}>
+            {highlights.map((item) => (
               <div key={item.label} className="min-w-0">
                 <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground/80 block">
                   {item.label}

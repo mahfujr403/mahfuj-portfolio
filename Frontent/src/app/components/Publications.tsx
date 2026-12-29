@@ -3,7 +3,8 @@ import { ArrowRight } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { listPublications } from "../../services/publicationsApi";
 import { Link } from "react-router";
-import homePapers from "../../data/home-papers.json";
+import { ownerIndex } from "../../services/authors";
+import { papersSentence } from "../../services/facts";
 
 export default function Publications({ publications: propPublications }: { publications?: any[] }) {
   const queryClient = useQueryClient();
@@ -14,7 +15,7 @@ export default function Publications({ publications: propPublications }: { publi
     enabled: !propPublications,
   });
 
-  const chosen = homePapers.flatMap((slug) => allPublications.find((paper) => paper.slug === slug) ?? []);
+  const chosen = allPublications.filter((paper) => paper.homeOrder != null).sort((a, b) => a.homeOrder! - b.homeOrder!);
   const featuredPublications = propPublications ?? (chosen.length > 0 ? chosen : allPublications.slice(0, 3));
   const showSkeleton = isLoading && !propPublications;
 
@@ -37,7 +38,7 @@ export default function Publications({ publications: propPublications }: { publi
 
           {/* Factual Context - Unmodified Existing Description */}
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-            10 peer-reviewed conference papers: 7 IEEE and 3 Springer. First author on two.
+            {papersSentence(allPublications, (authors) => ownerIndex(authors) === 0)}
           </p>
         </div>
 

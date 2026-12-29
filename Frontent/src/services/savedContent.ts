@@ -14,11 +14,10 @@ export function fillFromSavedContent(queryClient: QueryClient) {
   const seed = (key: unknown[], data: unknown) => queryClient.setQueryData(key, data, { updatedAt: 0 });
 
   seed(["profile"], normalizeProfile(saved.profile));
-  seed(["portfolio-stats"], saved.stats);
   seed(["skills"], saved.skills);
   seed(["experience"], saved.experience);
   seed(["blogs"], saved.blogs);
-  seed(["projects", 6, 0], saved.projects.slice(0, 6));
+  seed(["projects"], saved.projects);
   seed(["publications", 200, 0], publications);
   saved.projects.forEach((project) => seed(["project", project.slug], project));
   publications.forEach((publication) => seed(["publication", publication.slug], publication));

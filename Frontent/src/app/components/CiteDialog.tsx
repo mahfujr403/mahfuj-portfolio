@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { Check, Copy, Quote } from "lucide-react";
 import { toast } from "sonner";
-import citationDetails from "../../data/citation-details.json";
-import { apaCitation, bibtexCitation, type CitationDetails, type CitedPaper } from "../../services/citations";
+import { apaCitation, bibtexCitation, type CitedPaper } from "../../services/citations";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "./ui/dialog";
 
-export default function CiteDialog({ paper, large = false }: { paper: CitedPaper & { slug: string }; large?: boolean }) {
+export default function CiteDialog({ paper, large = false }: { paper: CitedPaper; large?: boolean }) {
   const [copied, setCopied] = useState("");
-  const details = (citationDetails as Record<string, CitationDetails>)[paper.slug];
   const formats = [
-    { name: "APA", text: apaCitation(paper, details) },
-    { name: "BibTeX", text: bibtexCitation(paper, details) },
+    { name: "APA", text: apaCitation(paper) },
+    { name: "BibTeX", text: bibtexCitation(paper) },
   ];
 
   const copy = async (name: string, text: string) => {

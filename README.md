@@ -40,7 +40,7 @@ The site has a dark, compact design. The data model is tailored to research work
 
 ### Frontend
 - **Fast route changes** — Hovering over a project or publication card loads its full record early. A list entry is shown only until the full record arrives.
-- **Saved content** — The texts of the profile, projects, experience, publications, skills and article list are built into the site (`src/data/content.json`), so a visitor sees them at once while the free server wakes up. The site then asks the server and shows newer texts.
+- **Saved content** — the website carries a copy of the database texts (`src/data/`), so a visitor sees them while the server wakes up and search engines get a full page for each item. `.github/workflows/publish_content.yml` compares it with the database every day and publishes a change after the tests and the build. GitHub stops the schedule after 60 days without activity in the repository; start it again under Actions → *Publish new content* → *Enable workflow*, then *Run workflow*. By hand: `npm run update-content`; another server: `npm run update-content -- http://127.0.0.1:8000`.
 - **Readable without JavaScript** — `npm run build` writes one HTML file per page with its whole text, its own title, description and structured data (`scripts/page-html.mjs`, `src/entry-server.tsx`). React then takes the page over in the browser.
 - **Skeletons** — shown only for records that are not saved in the site.
 - **Fast first view** — the main picture of a page is asked for first, and the text does not wait for the fonts.
@@ -124,7 +124,8 @@ The site has a dark, compact design. The data model is tailored to research work
 mahfuj-portfolio/
 ├── .github/
 │   └── workflows/
-│       └── keep_alive.yml          # GitHub Actions cron: pings Render /health every 14m
+│       ├── keep_alive.yml          # GitHub Actions cron: pings Render /health every 14m
+│       └── publish_content.yml     # every day: new texts from the database go into the website
 │
 ├── Backend/                        # FastAPI application
 │   ├── app/
@@ -142,7 +143,7 @@ mahfuj-portfolio/
 │   ├── vercel.json                 # Edge reverse-proxy rules (/api/*) & immutable asset cache headers
 │   ├── vite.config.ts              # Brotli, page HTML, visualizer, chunking
 │   ├── package.json                # dev / build scripts
-│   ├── scripts/                    # page-html.mjs, structured-data.mjs, update-content.mjs
+│   ├── scripts/                    # pages.mjs, page-html.mjs, structured-data.mjs, update-content.mjs
 │   └── src/
 │       ├── main.tsx                # Browser entry: QueryClient (5-min staleTime), router
 │       ├── entry-server.tsx        # Build entry: turns a page into HTML
@@ -159,8 +160,7 @@ mahfuj-portfolio/
 │       ├── services/               # apiClient + per-domain API modules
 │       ├── styles/                 # Tailwind 4 entry, theme tokens, fonts
 │       ├── types/                  # Blog/Comment TypeScript types
-│       └── data/                   # content.json (saved texts), page-meta.json (search titles),
-│                                   # project-roles.json
+│       └── data/                   # saved copy of the database, written by update-content
 │
 └── .gitignore
 ```
@@ -316,6 +316,33 @@ npm run build                    # → dist/ with one HTML file per page and Bro
 
 ---
 
+## ➕ Adding a Project or Paper
+
+Add one row to `projects` or `publications`. Nothing has to change in the website: the lists, counts and cards show it after about 10 minutes (cache), and its own page with search data and sitemap entry follows with the next daily run (about 03:23 in Bangladesh). To publish at once: GitHub → Actions → *Publish new content* → *Run workflow*.
+
+Needed: `slug` (small letters, digits and `-`; do not change it later) and `title`. Everything else may be empty; the page then leaves that part out.
+
+```sql
+INSERT INTO projects (slug, title, summary, tag, tech_stack, github_url, live_demo_url, image_url, role, paper_slug,
+                      problem_statement, model, dataset, deployment)
+VALUES ('my-project', 'My Project', 'One or two sentences for the card.', 'PyTorch', ARRAY['PyTorch', 'FastAPI'],
+        'https://github.com/…', 'https://…', 'https://res.cloudinary.com/…', 'What I did myself.', 'slug-of-the-paper',
+        'The problem.', '{"framework": "PyTorch", "architecture": "U-Net"}', '{"name": "…", "size": "…"}', '"Render"');
+
+INSERT INTO publications (slug, title, type, publisher, venue, year, domain, authors, doi_url, paper_url, tldr, pages, home_order)
+VALUES ('my-paper', 'Title as published', 'Conference', 'IEEE', 'Name of the conference', 2027, 'Medical Imaging',
+        ARRAY['First Author', 'Md. Mahfujur Rahman'], '10.1109/…', 'https://doi.org/10.1109/…', 'One short paragraph.', '1-6', NULL);
+```
+
+- `projects.tag`: `featured` puts the first such project on the wide card. Any other word is shown on the picture; `other` shows nothing.
+- `projects.card`: own texts for the card, `{"badge": "…", "highlights": [{"label": "Task", "value": "…", "detail": "…"}], "steps": [{"title": "…", "detail": "…"}]}`. Without it the card shows the model and the dataset.
+- `projects.image_url`: a full `https://` address. A path such as `/images/…` needs the file in `Frontent/public/`.
+- `publications.type`: only `Conference…` and `Journal…` count as peer-reviewed. Use `Preprint` for a preprint.
+- `publications.home_order`: 1, 2, 3 … shows the paper on the home page in that order.
+- Own search texts are optional: `title` and `description` for the address in `src/data/page-meta.json`.
+
+---
+
 ## 🔐 Content Management (Admin only)
 
 There is no admin UI — content is managed via the API using the `X-Admin-Token` header:
@@ -391,9 +418,8 @@ The Brotli-precompressed assets produced by the build (`.br` files) are served d
 Honest findings from a full code review — good first contributions:
 
 - 📁 The frontend folder is named **`Frontent`** (typo for "Frontend"). Renaming requires updating the Vercel root-directory setting in the same change.
-- 🧑 The "My role" text of each project is in `src/data/project-roles.json`. A new project needs a line there; `npm test` checks it.
 - 📝 The `APIRequestLog` model exists but no middleware writes to it yet.
-- 🧪 Tests: `npm test` in `Frontent/` checks the saved content, sitemap, search data and the HTML of every page. The server tests are in `Backend/tests/`. No linting or CI yet.
+- 🧪 Tests: `npm test` in `Frontent/` checks the saved content, sitemap, search data and the HTML of every page. The server tests are in `Backend/tests/`. The daily content workflow runs the website tests; there is no linting.
 - 📜 No `LICENSE` file — consider adding one (e.g. MIT) if you want to make the code reusable.
 - ⚛️ `react`/`react-dom` are declared as optional `peerDependencies` (a Figma Make artifact); npm/pnpm auto-install them, but moving them to `dependencies` would be more conventional for an app.
 

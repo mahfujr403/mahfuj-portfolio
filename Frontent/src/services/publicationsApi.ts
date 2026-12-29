@@ -108,6 +108,9 @@ export function normalizePublication(publication: any, fallback: any = {}) {
     })(),
     challenges: toArray(source.challenges ?? fallbackSource.challenges).filter(Boolean),
     insights: toArray(source.insights ?? fallbackSource.insights).filter(Boolean),
+    pages: source.pages ?? fallbackSource.pages ?? undefined,
+    proceedings: source.proceedings ?? fallbackSource.proceedings ?? undefined,
+    homeOrder: (source.homeOrder ?? fallbackSource.homeOrder ?? null) as number | null,
     createdAt: source.createdAt ?? fallbackSource.createdAt,
     updatedAt: source.updatedAt ?? fallbackSource.updatedAt,
   };

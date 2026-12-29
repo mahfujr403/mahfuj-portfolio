@@ -1,8 +1,8 @@
 import { useParams, Link } from "react-router";
 import { useProjectDetail } from "../hooks/useProjects";
+import { usePublications } from "../hooks/usePublications";
+import { sizedImage } from "../../services/images";
 import { usePageMeta } from "../hooks/usePageMeta";
-import projectRoles from "../../data/project-roles.json";
-import projectPapers from "../../data/project-papers.json";
 import { Badge } from "../components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Github, ExternalLink, ArrowLeft, Database, Cpu, Rocket, Zap, AlertCircle, UserRound, Lightbulb, Code, FileText } from "lucide-react";
@@ -10,7 +10,8 @@ import ResultsCharts, { drawableCharts } from "../components/ResultsCharts";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
-  const { project, loading, error } = useProjectDetail(slug);
+  const { project, loading, isMissing } = useProjectDetail(slug);
+  const { data: papers } = usePublications(200, 0);
 
   usePageMeta(
     project?.title ?? "Project",
@@ -38,8 +39,12 @@ export default function ProjectDetailPage() {
     return (
       <div className="min-h-screen pt-8 sm:pt-10 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center bg-card border border-border rounded-lg">
-          <h1 className="text-2xl font-bold font-display text-foreground mb-3">Project Not Found</h1>
-          {error && <p className="text-sm font-mono text-muted-foreground mb-6">{error}</p>}
+          <h1 className="text-2xl font-bold font-display text-foreground mb-3">
+            {isMissing ? "Project not found" : "The project did not load"}
+          </h1>
+          <p className="text-sm text-muted-foreground mb-6">
+            {isMissing ? "This project does not exist." : "The server may still be starting. Please try again in a minute."}
+          </p>
           <Link
             to="/#projects"
             className="inline-flex items-center gap-2 px-4 py-2 bg-primary-fill text-primary-foreground font-semibold rounded-md text-sm"
@@ -51,8 +56,9 @@ export default function ProjectDetailPage() {
     );
   }
 
-  const role = (projectRoles as Record<string, string>)[project.slug];
-  const paperSlug = (projectPapers as Record<string, string>)[project.slug];
+  const role: string | null = project.role ?? null;
+  // The paper may have been deleted.
+  const paperSlug = papers.find((paper) => paper.slug === project.paperSlug)?.slug;
   const techStack: string[] = Array.isArray(project.techStack) ? project.techStack.filter(Boolean) : [];
   const metrics: any[] = Array.isArray(project.metrics) ? project.metrics.filter(Boolean) : [];
   const optimizations: string[] = Array.isArray(project.optimization) ? project.optimization.filter(Boolean) : [];
@@ -75,10 +81,9 @@ export default function ProjectDetailPage() {
   const hasSystemArchitecture = Boolean(project.systemArchitecture);
   const hasModel = hasModelArchitecture || hasModelFramework || hasModelDetails || hasSystemArchitecture;
 
-  const deploymentPlatform =
-    project.deployment && project.deployment.trim() && project.deployment !== "N/A"
-      ? project.deployment.trim()
-      : null;
+  // A text such as "Render", or an object with a platform.
+  const deployment = String(project.deployment?.platform ?? (typeof project.deployment === "string" ? project.deployment : "")).trim();
+  const deploymentPlatform = deployment && deployment !== "N/A" ? deployment : null;
   const hasDeployment = Boolean(deploymentPlatform);
   const hasMetrics = metrics.length > 0;
   const hasOptimization = optimizations.length > 0;
@@ -102,7 +107,7 @@ export default function ProjectDetailPage() {
         {project.imageUrl && (
           <div className="w-full aspect-[17/10] sm:aspect-[5/2] rounded-lg overflow-hidden mb-8 border border-border bg-secondary/30">
             <img
-              src={project.imageUrl}
+              src={sizedImage(project.imageUrl, 1280)}
               alt={project.title}
               width={1280}
               height={512}

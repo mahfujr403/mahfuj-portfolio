@@ -115,7 +115,42 @@
       ],
       "resultsVisualization": null,
       "createdAt": "2026-12-26T07:33:10",
-      "updatedAt": "2026-12-26T07:33:10"
+      "updatedAt": "2026-12-26T07:33:10",
+      "role": "I trained the classification models for our IEEE ICCIT 2025 paper, as its first author. Later I built this application around them as a personal project: backend, frontend, tests and deployment.",
+      "paperSlug": "colon-lung-cancer-iccit",
+      "card": {
+        "badge": "Multi-Model Ensemble",
+        "highlights": [
+          {
+            "label": "Task",
+            "value": "5-Class Histopathology Classification",
+            "detail": "Research prototype, not clinically validated"
+          },
+          {
+            "label": "Architecture",
+            "value": "Multi-Model Ensemble Inference",
+            "detail": "MobileNetV2, DenseNet121 and an EfficientNetV2B0 + ResNet50 fusion"
+          }
+        ],
+        "steps": [
+          {
+            "title": "Upload",
+            "detail": "JPEG, PNG or TIFF, up to 10 MB"
+          },
+          {
+            "title": "Tissue check",
+            "detail": "Refuses images unlike stained tissue"
+          },
+          {
+            "title": "Models",
+            "detail": "Each one scores the five classes"
+          },
+          {
+            "title": "Weighted result",
+            "detail": "Low scores give \"unknown\""
+          }
+        ]
+      }
     },
     {
       "slug": "fish-disease",
@@ -159,7 +194,24 @@
       "apiDocs": null,
       "resultsVisualization": null,
       "createdAt": "2026-12-26T07:33:10",
-      "updatedAt": "2026-12-26T07:33:10"
+      "updatedAt": "2026-12-26T07:33:10",
+      "role": "I trained the classification models for our IEEE ICCIT 2025 paper, as its second author. Later I built and deployed this web application around the model as a personal project.",
+      "paperSlug": "fish-disease-detection",
+      "card": {
+        "badge": "Feature Fusion · TFLite",
+        "highlights": [
+          {
+            "label": "Task",
+            "value": "Multi-Class Fish Disease Classification",
+            "detail": "Seven classes, from fish photos"
+          },
+          {
+            "label": "Architecture",
+            "value": "ResNet50 + EfficientNetV2-B0 Fusion",
+            "detail": "TFLite inference with Cloudinary image pipeline"
+          }
+        ]
+      }
     }
   ],
   "publications": [
@@ -193,7 +245,10 @@
       "resultsVisualization": null,
       "deployment": null,
       "challenges": null,
-      "insights": null
+      "insights": null,
+      "pages": "1-6",
+      "proceedings": null,
+      "homeOrder": null
     },
     {
       "slug": "face-recognition",
@@ -246,7 +301,10 @@
         "Ensemble learning significantly improves face recognition accuracy and robustness.",
         "Combining complementary CNN architectures yields better performance than individual models.",
         "Real-world face recognition requires models resilient to lighting, occlusion, and expression changes."
-      ]
+      ],
+      "pages": "694-704",
+      "proceedings": "Proceedings of the 3rd International Conference on Big Data, IoT and Machine Learning",
+      "homeOrder": null
     },
     {
       "slug": "lung-colon-cancer-bim",
@@ -292,7 +350,10 @@
         "Distinguishing visually similar cancer tissue patterns.",
         "Reducing variability in manual histopathological diagnosis."
       ],
-      "insights": null
+      "insights": null,
+      "pages": "387-400",
+      "proceedings": "Proceedings of the 3rd International Conference on Big Data, IoT and Machine Learning",
+      "homeOrder": 3
     },
     {
       "slug": "food-prices",
@@ -340,7 +401,10 @@
         "At every forecasting horizon, Informer was ahead of LightGBM and the naïve baseline.",
         "Robust preprocessing significantly improved forecasting reliability.",
         "Transformer models effectively captured long-term market trends."
-      ]
+      ],
+      "pages": "1-6",
+      "proceedings": null,
+      "homeOrder": null
     },
     {
       "slug": "mango-weather-impact-rajshahi",
@@ -391,7 +455,10 @@
         "Multi-model forecasting provides more reliable long-term climate predictions.",
         "Historical climate data can reveal hidden seasonal patterns and extreme events.",
         "Climate analytics enables informed decisions for sustainable agriculture and water management."
-      ]
+      ],
+      "pages": "1-6",
+      "proceedings": null,
+      "homeOrder": null
     },
     {
       "slug": "ocr-icdsa",
@@ -444,7 +511,10 @@
         "Combining multiple CNN models produced more reliable predictions than standalone models.",
         "Training on both a novel and benchmark dataset improved model robustness.",
         "Careful preprocessing and data standardization were key to achieving 99.52% accuracy."
-      ]
+      ],
+      "pages": "100-111",
+      "proceedings": "Data Science and Applications",
+      "homeOrder": 2
     },
     {
       "slug": "fish-disease-detection",
@@ -488,7 +558,10 @@
         "Handling variations in fish species, size, and environmental conditions.",
         "Reducing misclassification between visually similar diseases."
       ],
-      "insights": null
+      "insights": null,
+      "pages": "1992-1997",
+      "proceedings": null,
+      "homeOrder": null
     },
     {
       "slug": "colon-lung-cancer-iccit",
@@ -532,7 +605,10 @@
         "Handling complex tissue variations and overlapping patterns.",
         "Effectively fusing multiple deep feature representations."
       ],
-      "insights": null
+      "insights": null,
+      "pages": "2022-2027",
+      "proceedings": null,
+      "homeOrder": 1
     },
     {
       "slug": "ocr-qpain",
@@ -584,7 +660,10 @@
         "Ensemble learning effectively leveraged the strengths of multiple CNN architectures.",
         "Most classification errors occurred between visually similar numeral classes (৫ and ৬)."
       ],
-      "certificateUrl": null
+      "certificateUrl": null,
+      "pages": "1-6",
+      "proceedings": null,
+      "homeOrder": null
     },
     {
       "slug": "braintumor-qpain",
@@ -639,7 +718,10 @@
         "Limited and imbalanced labeled data may lead to overfitting or biased predictions.",
         "High computational cost of training deep CNN models like ResNet50 requires significant resources."
       ],
-      "insights": null
+      "insights": null,
+      "pages": "1-6",
+      "proceedings": null,
+      "homeOrder": null
     }
   ],
   "skills": [

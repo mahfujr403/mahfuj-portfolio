@@ -21,4 +21,7 @@ export async function apiFetch<T = any>(path: string, options: RequestInit = {})
   return (await res.json()) as T;
 }
 
+/** True when the server says that this item does not exist, not when it is only out of reach. */
+export const isNotFound = (error: unknown) => error instanceof Error && error.message.startsWith("API request failed: 404");
+
 export default { getApiBaseUrl, apiFetch };

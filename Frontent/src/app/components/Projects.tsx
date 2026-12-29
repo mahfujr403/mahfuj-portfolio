@@ -1,13 +1,8 @@
 import ProjectCard from "./ProjectCard";
-import { listProjects } from "../../services/projectsApi";
-import { useQuery } from "@tanstack/react-query";
+import { useProjects } from "../hooks/useProjects";
 
 export default function Projects({ projects: propProjects }: { projects?: any[] }) {
-  const { data: hookProjects = [], isLoading } = useQuery({
-    queryKey: ["projects", 6, 0],
-    queryFn: () => listProjects(6, 0),
-    enabled: !propProjects,
-  });
+  const { data: hookProjects = [], isLoading } = useProjects();
 
   const projectsList = propProjects ?? hookProjects;
   const showSkeleton = isLoading && !propProjects;
@@ -37,7 +32,7 @@ export default function Projects({ projects: propProjects }: { projects?: any[] 
 
           {/* Factual Context - Unmodified Existing Description */}
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">
-            Two image classifiers, each built into a web application you can open and try.
+            Machine learning models, built into applications you can open and try.
           </p>
         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { pageMeta, SITE } from "../../services/pageMeta";
+import { OWNER, pageMeta, SITE } from "../../services/pageMeta";
 
 function setTag(selector: string, attribute: string, value: string, create: () => HTMLElement) {
   const tag = document.head.querySelector<HTMLElement>(selector) ?? document.head.appendChild(create());
@@ -20,7 +20,7 @@ const element = (name: string, attributes: Record<string, string>) => () => {
 export function usePageMeta(heading: string, summary?: string | null, { hidden = false } = {}) {
   const { pathname } = useLocation();
   const path = pathname.replace(/(.)\/+$/, "$1");
-  const { title, description } = pageMeta(path, heading, summary);
+  const { title, description } = hidden ? { title: `${heading} | ${OWNER}`, description: "" } : pageMeta(path, heading, summary);
 
   useEffect(() => {
     document.title = title;

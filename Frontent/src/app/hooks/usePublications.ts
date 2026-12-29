@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { isNotFound } from "../../services/apiClient";
 import {
   getPublicationBySlug,
   getPublicationNeighbors,
@@ -57,14 +58,16 @@ export function usePublicationDetail(slug?: string) {
     [cachedList, slug],
   );
 
+  // A saved copy must not outlive a paper that was deleted.
   return {
-    publication: detailQuery.data ?? null,
+    publication: isNotFound(detailQuery.error) ? null : detailQuery.data ?? null,
     publications: cachedList,
     previousPublication: neighborsQuery.data?.previous ?? (currentIndex > 0 ? cachedList[currentIndex - 1] : null),
     nextPublication:
       neighborsQuery.data?.next ??
       (currentIndex >= 0 && currentIndex < cachedList.length - 1 ? cachedList[currentIndex + 1] : null),
     loading: detailQuery.isLoading && !detailQuery.data,
+    isMissing: isNotFound(detailQuery.error),
     error: detailQuery.error instanceof Error ? detailQuery.error.message : null,
   };
 }

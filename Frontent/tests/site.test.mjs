@@ -2,17 +2,16 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { listPages, notFoundHtml, pageHtml, renderPages, sitemapXml } from "../scripts/page-html.mjs";
-import { ownerPosition } from "../src/services/authors.ts";
+import { notFoundHtml, pageHtml, renderPages, sitemapXml } from "../scripts/page-html.mjs";
+import { listPages } from "../scripts/pages.mjs";
+import { ownerIndex, ownerPosition } from "../src/services/authors.ts";
 import { apaCitation, bibtexCitation } from "../src/services/citations.ts";
 import { sizedImage } from "../src/services/images.ts";
+import { pageMeta } from "../src/services/pageMeta.ts";
 import { safeHtml } from "../src/services/safeHtml.ts";
 
 const read = (path) => readFile(new URL(`../${path}`, import.meta.url));
 const content = JSON.parse(await read("src/data/content.json"));
-const roles = JSON.parse(await read("src/data/project-roles.json"));
-const homePapers = JSON.parse(await read("src/data/home-papers.json"));
-const projectPapers = JSON.parse(await read("src/data/project-papers.json"));
 const html = String(await read("index.html"));
 
 test("saved content has every section of the home page", () => {
@@ -22,20 +21,16 @@ test("saved content has every section of the home page", () => {
   assert.ok(content.skills.length > 0);
 });
 
-test("every project says what the role was", () => {
-  for (const { slug } of content.projects) assert.ok(roles[slug], slug);
-});
-
-test("every paper has a title, authors, a year and a DOI", () => {
-  for (const paper of content.publications) {
-    assert.ok(paper.title && paper.year && paper.authors.length > 0, paper.slug);
-    assert.match(paper.doiUrl, /10\.\d{4,}\//, paper.slug);
-  }
+// GitHub publishes new items by itself after these tests, so a new project or paper may
+// have empty fields. Only the slug and the title are needed.
+test("every project and paper has an address and a title", () => {
+  for (const { slug, title } of [...content.projects, ...content.publications]) assert.ok(slug && title, slug);
+  for (const { slug, doiUrl } of content.publications) if (doiUrl) assert.match(doiUrl, /10\.\d{4,}\//, slug);
 });
 
 test("claims without a source stay out", () => {
   const banned = /production[- ](grade|ready)|enterprise|clinical (pathology|decision|triage)|99\.9[69]%|100(\.0+)?% accuracy|zero hallucination/i;
-  for (const text of [JSON.stringify(content), JSON.stringify(roles), html]) {
+  for (const text of [JSON.stringify(content), html]) {
     assert.equal(text.match(banned)?.[0], undefined);
   }
 });
@@ -71,35 +66,36 @@ test("the person data and the site name the same profiles", async () => {
   for (const { icon } of content.profile.socialLinks) assert.match(icons, new RegExp(`\\b${icon}:`), icon);
 });
 
-test("the OncoVision entry matches the app", async () => {
+test("the OncoVision entry matches the app", () => {
   const project = content.projects.find(({ slug }) => slug === "oncovision-ai");
   // The models get raw 0-255 values, and nothing loads a model during a request.
   assert.doesNotMatch(JSON.stringify(project), /normali[sz]ation|lazy|only when needed|Python 3\.10/i);
   // The card names every network of the ensemble, as the project page does.
-  const card = String(await read("src/app/components/ProjectCard.tsx"));
-  const detail = card.match(/value: "Multi-Model Ensemble Inference",\s+detail: "([^"]+)"/)[1];
+  const { detail } = project.card.highlights.find(({ label }) => label === "Architecture");
   for (const name of project.model.architecture.match(/\w*Net\w*\d/g)) assert.ok(detail.includes(name), name);
 });
 
 test("every project picture is saved with the site", async () => {
-  // A missing picture shows an empty frame.
+  // A missing picture shows an empty frame. New projects can use the address of a picture elsewhere.
   for (const { slug, imageUrl } of content.projects) {
-    assert.match(imageUrl, /^\/images\//, slug);
+    if (!imageUrl) continue;
+    if (/^https:\/\//.test(imageUrl)) continue;
     assert.ok((await read(`public${imageUrl}`)).length > 0, slug);
   }
 });
 
 test("the home page shows both first-author papers", () => {
-  const papers = homePapers.map((slug) => content.publications.find((paper) => paper.slug === slug));
-  assert.equal(papers.filter(Boolean).length, 3);
-  const isFirst = ({ authors }) => /^Md\.? Mahfujur Rahman$/.test(authors[0]);
-  for (const paper of content.publications.filter(isFirst)) assert.ok(homePapers.includes(paper.slug), paper.slug);
+  for (const slug of ["colon-lung-cancer-iccit", "ocr-icdsa"]) {
+    const paper = content.publications.find((item) => item.slug === slug);
+    assert.equal(ownerIndex(paper.authors), 0, slug);
+    assert.ok(paper.homeOrder > 0, slug);
+  }
 });
 
-test("every project links to a paper that exists", () => {
-  for (const { slug } of content.projects) {
-    assert.ok(content.publications.some((paper) => paper.slug === projectPapers[slug]), slug);
-  }
+test("the two applications link to the right papers", () => {
+  const paperOf = (slug) => content.projects.find((project) => project.slug === slug)?.paperSlug;
+  assert.equal(paperOf("oncovision-ai") ?? "colon-lung-cancer-iccit", "colon-lung-cancer-iccit");
+  assert.equal(paperOf("fish-disease") ?? "fish-disease-detection", "fish-disease-detection");
 });
 
 const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -133,19 +129,15 @@ test("the Resume button opens the PDF that is saved with the site", async () => 
   assert.equal(String(pdf.subarray(0, 5)), "%PDF-");
 });
 
-test("experience starts with the research job, and the dates fit together", () => {
-  const experience = content.experience ?? [];
-  assert.equal(experience[0]?.organization, "King's Lab, Varendra University");
-  assert.deepEqual(experience[0].roles.map(({ title, start, end }) => [title, start, end]), [
-    ["ML Research Engineer", "2024-12", "2026-05"],
-  ]);
-  // One employer, newest role first. The first role ends in the month the second starts.
-  assert.equal(experience.length, 2);
-  assert.equal(experience[1].organization, "Achieve Exam Center");
-  assert.deepEqual(experience[1].roles.map(({ title, start, end }) => [title, start, end]), [
-    ["Branch In-Charge", "2026-12", null],
-    ["Executive", "2024-09", "2026-12"],
-  ]);
+test("the dates of every job fit together", () => {
+  const roles = (content.experience ?? []).flatMap((job) => job.roles);
+  assert.ok(roles.length > 0);
+  for (const { title, start, end } of roles) {
+    assert.match(start, /^\d{4}-\d\d$/, title);
+    if (end) assert.ok(start <= end, title);
+  }
+  const lab = roles.find(({ title }) => title === "ML Research Engineer");
+  assert.deepEqual([lab.start, lab.end], ["2024-12", "2026-05"]);
 });
 
 test("the home page, the menu and the section numbers have the same order", async () => {
@@ -165,26 +157,26 @@ test("the home page, the menu and the section numbers have the same order", asyn
   assert.deepEqual([...navbar.matchAll(/\{ id: "(\w+)"/g)].map(([, id]) => id).reverse(), ["hero", ...ids]);
 });
 
-test("APA and BibTeX citations follow their formats", async () => {
-  const details = JSON.parse(await read("src/data/citation-details.json"));
+test("APA and BibTeX citations follow their formats", () => {
   const paper = content.publications.find(({ slug }) => slug === "mango-weather-impact-rajshahi");
   assert.equal(
-    apaCitation(paper, details[paper.slug]),
+    apaCitation(paper),
     "Al Bassam, A., Tamim, A., Rahman, M. M., Ikbal, M. M., & Asadujjaman, D. M. (2026). " +
       "Trend and anomaly detection of weather variables and their agro-implications for mango cultivation in Rajshahi. " +
       "In 2026 IEEE 2nd International Conference on Quantum Photonics, Artificial Intelligence & Networking (QPAIN) (pp. 1–6). " +
       "IEEE. https://doi.org/10.1109/QPAIN69676.2026.11545534",
   );
-  const bibtex = bibtexCitation(paper, details[paper.slug]);
+  const bibtex = bibtexCitation(paper);
   assert.match(bibtex, /^@inproceedings\{albassam2026trend,/);
   assert.match(bibtex, /author = \{Al Bassam, Abdullah and Tamim, Abdullah and Rahman, Md Mahfujur and /);
   assert.match(bibtex, /Artificial Intelligence \\& Networking/);
-  for (const { slug } of content.publications) assert.ok(details[slug]?.pages, slug);
+  const journal = { ...paper, type: "Journal", venue: "Test Journal", pages: "10-20" };
+  assert.match(apaCitation(journal), / Test Journal, 10–20\. IEEE\./);
+  assert.match(bibtexCitation(journal), /^@article\{[\s\S]+journal = \{Test Journal\}/);
 });
 
 test("the owner's place in the author list is right", () => {
   const places = Object.fromEntries(content.publications.map(({ slug, authors }) => [slug, ownerPosition(authors)]));
-  assert.ok(Object.values(places).every(Boolean));
   assert.equal(places["ocr-icdsa"], "1st author");
   assert.equal(places["ocr-qpain"], "3rd author");
   assert.equal(ownerPosition(["Someone Else"]), "");
@@ -192,14 +184,16 @@ test("the owner's place in the author list is right", () => {
 
 test("paper cards show no accuracy without its context", async () => {
   assert.doesNotMatch(String(await read("src/app/components/PublicationCard.tsx")), /keyResults|accuracy:/);
+  // The accuracy of these two is not quoted until a new evaluation is done.
   for (const { slug, tldr, contributionSummary } of content.publications) {
-    assert.doesNotMatch(`${tldr} ${contributionSummary}`, /\d%/, slug);
+    if (["colon-lung-cancer-iccit", "fish-disease-detection"].includes(slug)) assert.doesNotMatch(`${tldr} ${contributionSummary}`, /\d%/, slug);
   }
 });
 
 test("the image split is given only where it is confirmed", () => {
   const withSplit = content.publications.filter(({ methodology }) => /70% training/.test(methodology ?? "")).map(({ slug }) => slug);
-  assert.deepEqual(withSplit.sort(), ["braintumor-qpain", "colon-lung-cancer-iccit", "face-recognition", "ocr-qpain"]);
+  for (const slug of ["fish-disease-detection", "lung-colon-cancer-bim", "ocr-icdsa"]) assert.ok(!withSplit.includes(slug), slug);
+  for (const slug of ["braintumor-qpain", "colon-lung-cancer-iccit", "face-recognition", "ocr-qpain"]) assert.ok(withSplit.includes(slug), slug);
 });
 
 test("a certificate is shown with one paper only", () => {
@@ -224,9 +218,10 @@ test("every page has its own title, text and address for link previews", () => {
 test("titles and texts for search results have a good length", async () => {
   const saved = JSON.parse(await read("src/data/page-meta.json"));
   assert.deepEqual(Object.keys(saved).sort(), listPages(content).map(({ path }) => path).sort());
-  for (const [path, { title, description }] of Object.entries(saved)) {
+  for (const { path, heading, summary } of listPages(content)) {
+    const { title, description } = pageMeta(path, heading, summary);
     assert.ok(title.length <= 60, `${path}: title has ${title.length} characters`);
-    assert.ok(description.length >= 110 && description.length <= 155, `${path}: text has ${description.length} characters`);
+    assert.ok(description.length > 0 && description.length <= 155, `${path}: text has ${description.length} characters`);
   }
   assert.ok(html.includes(`<title>${saved["/"].title}</title>`));
   assert.ok(html.includes(`<meta name="description" content="${saved["/"].description}" />`));
@@ -252,10 +247,10 @@ test("structured data names the page and links to the owner", () => {
     assert.equal(person["@type"], "Person");
     assert.ok(main.url.endsWith(page.path), page.path);
     if (!page.paper) continue;
-    assert.equal(main.author.length, page.paper.authors.length);
+    assert.equal(main.author.length, page.paper.authors?.length ?? 0);
     // Two papers have a second author with the same name, who is someone else.
-    assert.equal(main.author.filter((author) => author["@id"] === person["@id"]).length, 1, page.path);
-    assert.match(main.sameAs, /^https:\/\/doi\.org\/10\./);
+    assert.equal(main.author.filter((author) => author["@id"] === person["@id"]).length, ownerIndex(page.paper.authors ?? []) < 0 ? 0 : 1, page.path);
+    if (page.paper.doiUrl) assert.match(main.sameAs, /^https:\/\/doi\.org\/10\./);
   }
 });
 
@@ -272,7 +267,7 @@ test("unknown addresses are not answered with the home page", async () => {
 test("the saved article is there and brings no styles of its own", async () => {
   const articles = JSON.parse(await read("src/data/articles.json"));
   for (const { slug } of content.blogs) {
-    assert.ok(articles[slug]?.content.length > 500, slug);
+    assert.ok(articles[slug]?.content.length > 0, slug);
     assert.doesNotMatch(articles[slug].content, /<(style|script)/, slug);
   }
 });

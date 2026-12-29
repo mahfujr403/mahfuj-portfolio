@@ -8,13 +8,14 @@ import ImageButton from "../components/ImageButton";
 import ResultsCharts, { drawableCharts } from "../components/ResultsCharts";
 import { ownerPosition } from "../../services/authors";
 import { usePublicationDetail } from "../hooks/usePublications";
+import { useProjects } from "../hooks/useProjects";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { safeHtml } from "../../services/safeHtml";
-import projectPapers from "../../data/project-papers.json";
 
 export default function PublicationDetailPage() {
   const { slug } = useParams();
-  const { publication, previousPublication, nextPublication, loading, error } = usePublicationDetail(slug);
+  const { publication, previousPublication, nextPublication, loading, isMissing } = usePublicationDetail(slug);
+  const { data: projects = [] } = useProjects();
 
   usePageMeta(
     publication?.title ?? "Publication",
@@ -47,8 +48,12 @@ export default function PublicationDetailPage() {
     return (
       <div className="min-h-screen pt-8 sm:pt-10 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center bg-card border border-border rounded-lg">
-          <h1 className="text-2xl font-bold font-display text-foreground mb-3">Publication Not Found</h1>
-          {error && <p className="text-sm font-mono text-muted-foreground mb-6">{error}</p>}
+          <h1 className="text-2xl font-bold font-display text-foreground mb-3">
+            {isMissing ? "Publication not found" : "The publication did not load"}
+          </h1>
+          <p className="text-sm text-muted-foreground mb-6">
+            {isMissing ? "This publication does not exist." : "The server may still be starting. Please try again in a minute."}
+          </p>
           <Link
             to="/publications"
             className="inline-flex items-center gap-2 px-4 py-2 bg-primary-fill text-primary-foreground font-semibold rounded-md text-sm"
@@ -71,7 +76,7 @@ export default function PublicationDetailPage() {
   const position = ownerPosition(authors);
   const datasets: any[] = Array.isArray(publication.datasets) ? publication.datasets.filter(Boolean) : [];
 
-  const projectSlug = Object.entries(projectPapers).find(([, paper]) => paper === publication.slug)?.[0];
+  const projectSlug: string | undefined = projects.find((project) => project.paperSlug === publication.slug)?.slug;
 
   const hasKeyResults = keyResults.length > 0;
   const hasCitation = Boolean(

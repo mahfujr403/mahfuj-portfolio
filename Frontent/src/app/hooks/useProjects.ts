@@ -1,5 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getProjectBySlug } from "../../services/projectsApi";
+import { getProjectBySlug, listProjects } from "../../services/projectsApi";
+import { isNotFound } from "../../services/apiClient";
+
+export function useProjects() {
+  return useQuery({ queryKey: ["projects"], queryFn: () => listProjects(100, 0) });
+}
 
 export function useProjectDetail(slug?: string) {
   const queryClient = useQueryClient();
@@ -22,9 +27,11 @@ export function useProjectDetail(slug?: string) {
     staleTime: 5 * 60 * 1000,
   });
 
+  // A saved copy must not outlive a project that was deleted.
   return {
-    project: detailQuery.data ?? null,
+    project: isNotFound(detailQuery.error) ? null : detailQuery.data ?? null,
     loading: detailQuery.isLoading && !detailQuery.data,
+    isMissing: isNotFound(detailQuery.error),
     error: detailQuery.error instanceof Error ? detailQuery.error.message : null,
   };
 }

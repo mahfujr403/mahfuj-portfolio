@@ -1,5 +1,7 @@
 import { Mail, FileText, ArrowRight } from "lucide-react";
 import { useProfile } from "../hooks/useProfile";
+import { useFacts } from "../hooks/useFacts";
+import { withCounts } from "../../services/facts";
 import { sizedImage } from "../../services/images";
 import { useSectionLinks } from "../navigation";
 import { socialIcons } from "./socialIcons";
@@ -7,6 +9,7 @@ import { socialIcons } from "./socialIcons";
 export default function Hero({ profile: propProfile }: { profile?: any }) {
   const { openSection } = useSectionLinks();
   const { data: hookProfile } = useProfile();
+  const facts = useFacts();
   const profile = propProfile ?? hookProfile ?? { socialLinks: [] };
 
   return (
@@ -38,7 +41,7 @@ export default function Hero({ profile: propProfile }: { profile?: any }) {
 
             {/* Factual Positioning Headline */}
             <p className="text-base sm:text-lg font-medium text-foreground/90 leading-snug tracking-normal [word-spacing:0.18em] max-w-2xl text-balance mb-8">
-              {profile.headline || "I take computer vision models from research to deployment: 10 peer-reviewed papers, 2 live AI apps and 1,200+ automated tests."}
+              {withCounts(profile.headline || "I take computer vision models from research to deployment.", facts)}
             </p>
 
             {/* Action Hierarchy: Primary, Secondary, Link */}

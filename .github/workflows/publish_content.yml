@@ -1,0 +1,60 @@
+name: Publish new content
+
+# Compares the website with the database once a day. After a change it saves the texts in the
+# website, checks and builds it, and pushes. Vercel publishes the push.
+# GitHub stops the schedule after 60 days without activity in the repository. To start it again:
+# Actions, "Publish new content", "Enable workflow", then "Run workflow".
+on:
+  schedule:
+    - cron: '23 21 * * *' # 03:23 in Bangladesh
+  workflow_dispatch: # "Run workflow" on the Actions page publishes at once
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-content
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Frontent
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontent/package-lock.json
+
+      - name: Read the database
+        id: content
+        run: |
+          npm run update-content
+          if git diff --quiet; then
+            echo "The website has the newest content."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --stat
+          fi
+
+      - name: Check and build
+        if: steps.content.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Publish
+        if: steps.content.outputs.changed == 'true'
+        run: |
+          git config user.name "mahfujr403"
+          git config user.email "mahfujr403@gmail.com"
+          git add index.html src/data
+          git commit --quiet -m "Save new content from the database"
+          git push
