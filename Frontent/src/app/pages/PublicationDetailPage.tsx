@@ -96,7 +96,7 @@ export default function PublicationDetailPage() {
 
           {/* Header Metadata Card */}
           <div className="bg-card border border-border rounded-lg p-6 sm:p-8 mb-8 shadow-xs">
-            <div className="flex flex-wrap items-center gap-2.5 mb-4">
+            <div className="flex flex-wrap items-center gap-2 mb-4">
               {publication.type && (
                 <Badge variant="indigo" className="text-xs">
                   {publication.type}

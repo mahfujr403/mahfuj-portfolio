@@ -1,5 +1,64 @@
+/*
+ * The text is shown before Plus Jakarta Sans has arrived. Until then these fonts of the
+ * device stand in, stretched to the same width, so that the lines do not break anew.
+ */
+@font-face {
+  font-family: 'Stand-in Arial';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  font-weight: 400 500;
+  size-adjust: 104.4%;
+  ascent-override: 99.6%;
+  descent-override: 21.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Stand-in Arial';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold');
+  font-weight: 600 700;
+  size-adjust: 100.5%;
+  ascent-override: 103.5%;
+  descent-override: 21.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Stand-in Arial';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold');
+  font-weight: 800;
+  size-adjust: 101.5%;
+  ascent-override: 102.5%;
+  descent-override: 21.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Stand-in Roboto';
+  src: local('Roboto'), local('Roboto-Regular');
+  font-weight: 400 500;
+  size-adjust: 105%;
+  ascent-override: 99.0%;
+  descent-override: 21.0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Stand-in Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 600 700;
+  size-adjust: 106.2%;
+  ascent-override: 97.9%;
+  descent-override: 20.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Stand-in Roboto';
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  font-weight: 800;
+  size-adjust: 107.5%;
+  ascent-override: 96.7%;
+  descent-override: 20.5%;
+  line-gap-override: 0%;
+}
+
 :root {
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Stand-in Roboto', 'Stand-in Arial', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   --font-display: 'Plus Jakarta Sans', var(--font-sans);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }

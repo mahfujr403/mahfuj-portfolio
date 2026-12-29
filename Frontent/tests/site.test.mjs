@@ -282,3 +282,15 @@ test("only Cloudinary pictures are asked for in a smaller size", () => {
   assert.equal(sizedImage(picture, 640), "https://res.cloudinary.com/x/image/upload/f_auto,q_auto,c_limit,w_640/v1/a.png");
   assert.equal(sizedImage("/images/a.jpg", 640), "/images/a.jpg");
 });
+
+// Without them the lines break anew when the web font arrives, and the page jumps.
+test("fonts of the device stand in at the width of the web font", async () => {
+  const css = String(await read("src/styles/fonts.css"));
+  const [, order] = css.match(/--font-sans: ([^;]+);/);
+  for (const name of order.match(/'Stand-in [^']+'/g)) {
+    const faces = css.split("@font-face").filter((face) => face.includes(`font-family: ${name}`));
+    assert.equal(faces.length, 3, name);
+    for (const face of faces) assert.match(face, /size-adjust: 10\d(\.\d)?%/);
+  }
+  assert.equal(order.match(/'Stand-in /g).length, 2);
+});
